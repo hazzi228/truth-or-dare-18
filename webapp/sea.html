@@ -853,7 +853,8 @@ let wishI=0;
 function drawWish(){
   const s=st; if(!s) return;
   const won=s.winner===s.you, wg=won?s.me.g:s.foe?.g||"m", fn=s.foe?.name||"Партнёр";
-  const list=(WISH[s.level]||WISH[3])[wg==="f"?"f":"m"], w=list[wishI%list.length];
+  const lg=won?s.foe?.g:s.me.g;
+  const list=(WISH[s.level]||WISH[3])[wg==="f"?"f":"m"].filter(w=>!(lg==="f"&&w.startsWith("Возьми меня сзади"))), w=list[wishI%list.length];
   $("wish").innerHTML = (won ? `<small>Ты загадываешь желание. Например:</small>«${w}»` : `<small>${fn} загадывает тебе желание. Например:</small>«${w}»`)
     + `<button class="wnext" id="wnext">↻ Другое желание</button>`;
   $("wnext").onclick=()=>{ wishI++; haptic(); drawWish(); };

@@ -156,7 +156,7 @@ const WISH={
 };
 function wishBox(el, winner, loser){
   let i=Math.floor(Math.random()*8);
-  const draw=()=>{ const list=WISH[winner.g==="f"?"f":"m"];
+  const draw=()=>{ const list=WISH[winner.g==="f"?"f":"m"].filter(w=>!(loser.g==="f"&&w.startsWith("Возьми меня сзади")));
     el.innerHTML=`<small>${winner.name} загадывает желание для ${decline(loser.name,"р",loser.g==="f")}. Например:</small>«${list[i%list.length]}»<button class="wnext">↻ Другое желание</button>`;
     el.querySelector(".wnext").onclick=()=>{ i++; haptic(); draw(); }; };
   draw();
