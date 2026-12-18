@@ -34,8 +34,26 @@ log = logging.getLogger("sea")
 rooms: dict[str, "Room"] = {}
 
 
+# В каком порядке снимается одежда: от верхней к белью. Сбитая «вешалка» = следующая вещь по списку.
+ORDER = {
+    "m": ["cap", "watch", "hoodie", "belt", "tee", "socks", "pants", "tank", "boxers"],
+    "f": ["earrings", "cap", "hoodie", "top", "socks", "jeans", "stockings", "bra", "panties"],
+}
+
+
 def kit(g: str, level: int) -> list[tuple[str, int]]:
     return [it for tier in SETS[g][:level] for it in tier]
+
+
+def clothes(g: str, level: int) -> list[str]:
+    have = {k for k, _ in kit(g, level)}
+    return [k for k in ORDER[g] if k in have]
+
+
+def fleet(level: int) -> list[tuple[str, int]]:
+    """Вешалки-корабли: размеры одинаковые у обоих игроков."""
+    sizes = sorted((n for _, n in kit("m", level)), reverse=True)
+    return [(f"s{i}", n) for i, n in enumerate(sizes)]
 
 
 def clean_name(s) -> str:
@@ -83,16 +101,17 @@ class Room:
     # --- что видит игрок i ---
     def view(self, i: int) -> dict:
         me, foe = self.players[i], self.foe(i)
-        foe_sunk = [it_pub(it) for it in (foe.board or []) if foe and it["k"] in foe.lost] if foe else []
+        foe_sunk = [it_pub(it) for it in (foe.board or []) if it.get("cloth")] if foe else []
         return {
             "t": "state", "code": self.code, "level": self.level, "phase": self.phase,
             "you": i, "turn": self.turn, "winner": self.winner,
             "started": self.started, "ended": self.ended, "now": time.time(),
             "me": {"name": me.name, "g": me.g, "ready": me.ready, "lost": me.lost, "rematch": me.rematch,
                    "board": [dict(it_pub(it), hits=sorted(it["hits"])) for it in (me.board or [])],
-                   "kit": kit(me.g, self.level)},
+                   "kit": clothes(me.g, self.level)},
+            "fleet": fleet(self.level),
             "foe": None if not foe else {"name": foe.name, "g": foe.g, "online": foe.online, "ready": foe.ready,
-                                         "lost": foe.lost, "rematch": foe.rematch, "kit": kit(foe.g, self.level)},
+                                         "lost": foe.lost, "rematch": foe.rematch, "kit": clothes(foe.g, self.level)},
             "myShots": [[x, y, r] for (x, y), r in me.shots.items()],
             "foeShots": [[x, y, r] for (x, y), r in foe.shots.items()] if foe else [],
             "foeSunk": foe_sunk,
@@ -112,20 +131,20 @@ class Room:
 
 
 def it_pub(it: dict) -> dict:
-    return {"k": it["k"], "x": it["x"], "y": it["y"], "n": it["n"], "v": it["v"]}
+    return {"k": it["k"], "x": it["x"], "y": it["y"], "n": it["n"], "v": it["v"], "cloth": it.get("cloth")}
 
 
-def validate_board(items, g: str, level: int) -> list[dict] | None:
+def validate_board(items, level: int) -> list[dict] | None:
     """Проверка расстановки: нужный набор, в пределах поля, без пересечений и касаний."""
     if not isinstance(items, list):
         return None
-    need = sorted(kit(g, level))
+    need = sorted(fleet(level))
     got, board, owner = [], [], {}
     for raw in items:
         if not isinstance(raw, dict):
             return None
         k, x, y, v = raw.get("k"), raw.get("x"), raw.get("y"), bool(raw.get("v"))
-        n = dict(kit(g, level)).get(k)
+        n = dict(fleet(level)).get(k)
         if n is None or not all(isinstance(c, int) for c in (x, y)):
             return None
         cells = [(x, y + j) if v else (x + j, y) for j in range(n)]
@@ -219,7 +238,7 @@ async def handle(ws: web.WebSocketResponse, me: dict, msg: dict):
     p, foe = room.players[i], room.foe(i)
 
     if t == "place" and room.phase == "place":
-        board = validate_board(msg.get("items"), p.g, room.level)
+        board = validate_board(msg.get("items"), room.level)
         if board is None:
             await ws.send_str(json.dumps({"t": "error", "m": "Расстановка не подходит: вещи не должны касаться"}))
             return
@@ -237,9 +256,12 @@ async def handle(ws: web.WebSocketResponse, me: dict, msg: dict):
         await room.push()
         return
 
-    if t == "shot" and room.phase == "battle" and room.turn == i and foe and foe.board:
+    if t == "shot":
         x, y = msg.get("x"), msg.get("y")
-        if not (isinstance(x, int) and isinstance(y, int) and 0 <= x < 10 and 0 <= y < 10) or (x, y) in p.shots:
+        if not (room.phase == "battle" and room.turn == i and foe and foe.board) or \
+                not (isinstance(x, int) and isinstance(y, int) and 0 <= x < 10 and 0 <= y < 10) or (x, y) in p.shots:
+            # ход не принят — отдаём свежее состояние, чтобы экран не «завис»
+            await ws.send_str(json.dumps(dict(room.view(i), ev={"type": "resync", "x": x, "y": y}), ensure_ascii=False))
             return
         target = next((it for it in foe.board if (x, y) in it["cells"]), None)
         ev = {"type": "shot", "by": i, "x": x, "y": y}
@@ -252,7 +274,8 @@ async def handle(ws: web.WebSocketResponse, me: dict, msg: dict):
             target["hits"].add((x, y))
             ev["res"] = "hit"
             if len(target["hits"]) == target["n"]:
-                foe.lost.append(target["k"])
+                target["cloth"] = clothes(foe.g, room.level)[len(foe.lost)]
+                foe.lost.append(target["cloth"])
                 ev["res"], ev["item"] = "sunk", it_pub(target)
                 ev["left"] = len(foe.board) - len(foe.lost)
                 if ev["left"] == 0:

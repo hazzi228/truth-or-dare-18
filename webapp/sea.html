@@ -26,7 +26,7 @@ body{background:radial-gradient(120% 60% at 50% -10%,#4a0f37 0%,var(--bg) 58%) f
 @keyframes glint{60%,100%{left:130%}}
 @keyframes pop{from{transform:scale(0);opacity:0}}
 @keyframes flt{50%{transform:translateY(-8px) rotate(-3deg)}}
-#app{max-width:460px;margin:0 auto;padding:calc(14px + env(safe-area-inset-top)) 16px calc(18px + env(safe-area-inset-bottom));min-height:100vh;position:relative}
+#app{max-width:480px;margin:0 auto;padding:calc(14px + env(safe-area-inset-top)) 16px calc(18px + env(safe-area-inset-bottom));min-height:100vh;position:relative}
 .scr{display:none;flex-direction:column;gap:12px;min-height:calc(100vh - 32px);animation:scrIn .35s ease both}
 .scr.on{display:flex}
 @keyframes scrIn{from{opacity:0;transform:translateY(10px)}}
@@ -152,6 +152,8 @@ input.code-in{text-transform:uppercase;letter-spacing:.35em;text-align:center;fo
 @keyframes sunk{from{transform:scale(1.25);filter:saturate(1) brightness(1.8)}}
 .shake{animation:shake .45s}
 @keyframes shake{20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(3px)}}
+#s-battle .bd:not(.mini){--c:min(calc((100vw - 34px) / 10),44px);grid-template-columns:repeat(10,var(--c)) 16px}
+#s-battle{margin:0 -8px}
 .bd.mini{--c:19px;grid-template-columns:repeat(10,var(--c)) 14px;grid-template-rows:12px repeat(10,var(--c));margin:0}
 .bd.mini .lt,.bd.mini .nm{font-size:8px;line-height:12px}
 .mini .it{margin:1px;border-radius:4px}.mini .it::before{display:none}.mini .it svg{width:10px}
@@ -228,6 +230,40 @@ input.code-in{text-transform:uppercase;letter-spacing:.35em;text-align:center;fo
 @keyframes fw{to{transform:translate(var(--x),var(--y));opacity:0}}
 .wish{width:100%;border-radius:18px;padding:14px;background:linear-gradient(135deg,#ff2e7e26,#ffd16622);box-shadow:inset 0 0 0 1px #ffd16655;font-size:15px;font-weight:700;text-align:left}
 .wish small{display:block;color:var(--mut);font-size:12px;margin-bottom:4px}
+/* вешалки */
+.it.ship{--i1:#5a2f86;--i2:#9b5fd6}
+.it.ship svg{width:min(20px,70%);fill:none;stroke:#fff;stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round;filter:none;opacity:.9}
+.shelf .p .sz{display:inline-flex;gap:2px}
+.shelf .p .sz b{width:9px;height:12px;border-radius:3px;background:linear-gradient(135deg,var(--i1),var(--i2))}
+.order{display:flex;align-items:center;gap:4px;flex-wrap:wrap;font-size:12px;font-weight:800;color:var(--mut)}
+.order .o{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;background:linear-gradient(135deg,var(--i1),var(--i2))}
+.order .o svg{width:17px;fill:#fff}
+.order i{font-style:normal;opacity:.5}
+.score .s.next{box-shadow:inset 0 0 0 2px var(--gold)}
+/* ход */
+.turn.me{background:linear-gradient(90deg,var(--pink),var(--orange));color:#fff;box-shadow:0 0 24px -6px var(--pink)}
+.turn.me .t{color:#fffc}
+.turn.her{background:linear-gradient(90deg,#1d3a6b,#2a2a6b);box-shadow:inset 0 0 0 1px #6fc3ff55;color:#cfe6ff}
+.bd.foe.my .bg{box-shadow:inset 0 0 0 2px var(--pink),0 0 34px -6px var(--pink);animation:aimglow 1.6s ease-in-out infinite}
+@keyframes aimglow{50%{box-shadow:inset 0 0 0 2px var(--orange),0 0 44px -4px var(--orange)}}
+.bd.mine.under .bg{box-shadow:inset 0 0 0 2px #6fc3ff,0 0 34px -6px #6fc3ff;animation:underglow 1.6s ease-in-out infinite}
+@keyframes underglow{50%{box-shadow:inset 0 0 0 2px #b79bff,0 0 40px -4px #b79bff}}
+.bigLbl{font:800 16px/1.2 var(--H)}
+.bigLbl.her{color:#9fd3ff}
+.cl.aim{z-index:5}
+.cl.aim .mk{border:2px solid #fff;border-radius:50%;margin:3px;animation:aim .6s ease-in-out infinite}
+@keyframes aim{50%{transform:scale(.7);opacity:.6}}
+.cl.last::after{content:"";position:absolute;inset:-3px;border-radius:6px;border:2px solid var(--gold);box-shadow:0 0 12px var(--gold);z-index:6;pointer-events:none;animation:lastp 1.4s ease-in-out infinite}
+@keyframes lastp{50%{opacity:.35}}
+.banner{position:fixed;left:50%;top:38%;z-index:45;transform:translate(-50%,-50%) scale(.6);opacity:0;pointer-events:none;text-align:center;padding:20px 30px;border-radius:26px;min-width:240px;
+  background:linear-gradient(135deg,var(--pink),var(--orange));box-shadow:0 20px 60px #000b,0 0 60px -10px var(--pink);transition:opacity .25s,transform .35s cubic-bezier(.3,1.6,.5,1)}
+.banner.her{background:linear-gradient(135deg,#2f5bd8,#6a4ad8);box-shadow:0 20px 60px #000b,0 0 60px -10px #6fc3ff}
+.banner.small{top:auto;bottom:calc(90px + env(safe-area-inset-bottom));padding:10px 18px;min-width:0;border-radius:16px}
+.banner.small b{font-size:17px}.banner.small span{display:none}
+.banner.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
+.banner.small.on{transform:translate(-50%,0) scale(1)}
+.banner b{display:block;font:800 30px/1.1 var(--H);color:#fff}
+.banner span{display:block;margin-top:6px;font-weight:800;font-size:14px;color:#fffd}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01s!important;animation-iteration-count:1!important;transition:none!important}}
 </style>
 </head>
@@ -280,10 +316,11 @@ input.code-in{text-transform:uppercase;letter-spacing:.35em;text-align:center;fo
 
   <!-- 3. Расстановка -->
   <section class="scr" id="s-place">
-    <div class="row2"><h2 class="ttl">Расставь<br>одежду</h2><span class="chip" id="foeReady"><i class="dot off"></i><span></span></span></div>
+    <div class="row2"><h2 class="ttl">Спрячь<br>гардероб</h2><span class="chip" id="foeReady"><i class="dot off"></i><span></span></span></div>
     <div class="bd" id="place"></div>
     <p class="hint" id="hint"></p>
     <div class="shelf" id="shelf"></div>
+    <div class="order" id="order"></div>
     <div class="tools t3"><button class="btn gh" id="rnd">Случайно</button><button class="btn gh" id="rot">Повернуть</button><button class="btn gh" id="clr">Убрать всё</button></div>
     <div class="spacer"></div>
     <div class="wait" id="waitBox" hidden><i class="spin"></i><span id="waitT">Ждём, пока партнёр расставит вещи…</span></div>
@@ -294,12 +331,12 @@ input.code-in{text-transform:uppercase;letter-spacing:.35em;text-align:center;fo
   <section class="scr" id="s-battle" style="gap:10px">
     <div class="row2"><div class="turn" id="turn" style="flex:1"><span id="turnT">Твой ход</span><span class="t" id="clock">0:00</span></div>
       <button class="snd" id="snd" aria-label="Звук"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z" fill="#fff" stroke="none"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg></button></div>
-    <div class="row2"><span class="lbl" id="foeLbl">Поле партнёра</span><div class="score" id="foeScore"></div></div>
-    <div class="bd foe" id="foe"></div>
+    <div class="row2"><span class="bigLbl" id="bigLbl"></span><div class="score" id="bigScore"></div></div>
+    <div id="bigSlot"><div class="bd foe" id="foe"></div></div>
     <div class="bot">
-      <div class="info"><span class="lbl">Твоё поле</span><div class="score" id="myScore"></div>
+      <div class="info"><span class="lbl" id="smallLbl"></span><div class="score" id="smallScore"></div>
         <span class="chip" id="foeOnline" style="align-self:flex-start;margin-top:4px"><i class="dot"></i><span></span></span></div>
-      <div class="bd mini mine" id="mine"></div>
+      <div id="smallSlot"><div class="bd mini mine" id="mine"></div></div>
     </div>
   </section>
 
@@ -327,6 +364,7 @@ input.code-in{text-transform:uppercase;letter-spacing:.35em;text-align:center;fo
   <div class="tap">нажми, чтобы закрыть</div>
 </div></div>
 <div class="toast" id="toast"></div>
+<div class="banner" id="banner"><b></b><span></span></div>
 
 <script>
 "use strict";
@@ -360,6 +398,7 @@ const P={
   stockings:'<path d="M14 3 H26 V30 L34 36 Q38 40 34 44 Q31 46 27 44 L16 37 Q13 35 13 31 Z"/><path d="M14 9 H26" stroke="#0004" stroke-width="3"/>',
 };
 P.jeans=P.pants;
+P.hanger='<path d="M21 11a3 3 0 1 1 4.6 2.5c-1 .7-1.6 1.4-1.6 2.6V18L43 32c1.6 1.2.8 3.6-1.2 3.6H6.2c-2 0-2.8-2.4-1.2-3.6L24 18"/>';
 // цвет 1, цвет 2, что снимает (вин.), название
 const C={
   cap:["#e0a52a","#ffe08a","кепку","Кепка"], watch:["#7d8db8","#d6def5","часы","Часы"], socks:["#16b981","#7ff0be","носки","Носки"],
@@ -384,8 +423,11 @@ const fem=g=>g==="f";
 
 /* ---------- мелочи ---------- */
 function toast(m,ms=2200){ const t=$("toast"); t.textContent=m; t.classList.add("on"); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove("on"),ms); }
-const haptic=(t="light")=>{ try{ tg?.HapticFeedback?.impactOccurred(t); }catch(e){} };
-const notify=t=>{ try{ tg?.HapticFeedback?.notificationOccurred(t); }catch(e){} };
+const VIB={light:15,medium:30,heavy:[40,30,60],rigid:25,soft:15,success:[30,60,30],warning:[60,40,60],error:[80,40,80,40,80]};
+const hasTgHaptic=()=>!!(tg?.HapticFeedback && tg.isVersionAtLeast?.("6.1"));
+const vib=p=>{ try{ if(navigator.userActivation?.hasBeenActive!==false) navigator.vibrate?.(p); }catch(e){} };
+const haptic=(t="light")=>{ if(hasTgHaptic()){ try{ tg.HapticFeedback.impactOccurred(t); return; }catch(e){} } vib(VIB[t]||20); };
+const notify=t=>{ if(hasTgHaptic()){ try{ tg.HapticFeedback.notificationOccurred(t); return; }catch(e){} } vib(VIB[t]||40); };
 function show(id){
   document.querySelectorAll(".scr").forEach(s=>s.classList.toggle("on",s.id===id));
   cur=id; window.scrollTo(0,0);
@@ -396,8 +438,13 @@ const mmss=s=>{ s=Math.max(0,Math.floor(s)); return `${Math.floor(s/60)}:${Strin
 
 /* ---------- звук ---------- */
 let audio=null, sound=store.get("sound",true);
-const unlock=()=>{ if(!audio){ try{ audio=new (window.AudioContext||window.webkitAudioContext)(); }catch(e){} } else if(audio.state==="suspended") audio.resume(); };
-document.addEventListener("pointerdown",unlock,{passive:true});
+try{ if(navigator.audioSession) navigator.audioSession.type="playback"; }catch(e){}   // iPhone: играть даже в беззвучном режиме
+const unlock=()=>{
+  if(!audio){ try{ audio=new (window.AudioContext||window.webkitAudioContext)();
+    const b=audio.createBuffer(1,1,22050), src=audio.createBufferSource(); src.buffer=b; src.connect(audio.destination); src.start(0); }catch(e){} }
+  if(audio && audio.state!=="running") audio.resume().catch(()=>{});
+};
+["pointerdown","touchend","click"].forEach(t=>document.addEventListener(t,unlock,{passive:true}));
 function tone(f,t0,dur,type="triangle",vol=.16,slide){
   if(!audio||!sound) return; const t=audio.currentTime+t0, o=audio.createOscillator(), g=audio.createGain();
   o.type=type; o.frequency.setValueAtTime(f,t); if(slide) o.frequency.exponentialRampToValueAtTime(slide,t+dur);
@@ -410,6 +457,8 @@ const sfx={
   fanfare:()=>[[523.25,0],[659.25,.12],[783.99,.24],[1046.5,.36],[783.99,.56],[1046.5,.68]].forEach(([f,s],i)=>tone(f,s,i>3?.5:.22,i<4?"triangle":"square",i<4?.18:.08)),
   sad:()=>[[392,0],[349.2,.18],[311.1,.36],[261.6,.56]].forEach(([f,s],i)=>tone(f,s,i===3?.6:.25,"triangle",.14)),
   turn:()=>tone(880,0,.12,"sine",.08),
+  myTurn:()=>{ tone(660,0,.14,"triangle",.17); tone(990,.12,.22,"triangle",.17); },
+  herTurn:()=>{ tone(520,0,.16,"sine",.12); tone(390,.14,.24,"sine",.12); },
   win:()=>[[523.25,0],[659.25,.15],[783.99,.3],[1046.5,.45],[1318.5,.6],[1046.5,.8],[1318.5,.95],[1568,1.1]].forEach(([f,s],i)=>tone(f,s,i>5?.6:.25,"triangle",.16)),
 };
 $("snd").onclick=()=>{ sound=!sound; store.set("sound",sound); $("snd").classList.toggle("mute",!sound); };
@@ -423,11 +472,11 @@ function board(el){
   for(let y=0;y<10;y++)for(let x=0;x<10;x++) h+=`<div class="cl" data-x="${x}" data-y="${y}" style="grid-column:${x+1};grid-row:${y+2}"><i class="mk"></i></div>`;
   el.innerHTML=h;
 }
-function itemEl(el,{k,x,y,n,v},cls=""){
+function itemEl(el,{k,x,y,n,v,cloth},cls=""){
   const d=document.createElement("div");
-  d.className="it "+cls; d.dataset.k=k;
-  d.style.cssText=`${vars(k)};--dl:${(Math.random()*3).toFixed(2)}s;grid-column:${x+1}/span ${v?1:n};grid-row:${y+2}/span ${v?n:1}`;
-  d.innerHTML=ico(k); el.appendChild(d); return d;
+  d.className="it "+(cloth?"":"ship ")+cls; d.dataset.k=k;
+  d.style.cssText=`${cloth?vars(cloth)+";":""}--dl:${(Math.random()*3).toFixed(2)}s;grid-column:${x+1}/span ${v?1:n};grid-row:${y+2}/span ${v?n:1}`;
+  d.innerHTML=ico(cloth||"hanger"); el.appendChild(d); return d;
 }
 const cell=(el,x,y)=>el.querySelector(`.cl[data-x="${x}"][data-y="${y}"]`);
 const cellsOf=({x,y,n,v})=>Array.from({length:n},(_,j)=>v?[x,y+j]:[x+j,y]);
@@ -438,7 +487,7 @@ function boomAt(el,x,y){
 }
 
 /* ---------- связь с сервером ---------- */
-let ws=null, st=null, wsOpen=false, retry=0, pingT=0, rtt=0, offset=0, pend=null;
+let ws=null, st=null, wsOpen=false, retry=0, pingT=0, rtt=0, offset=0, pend=null, lastMsg=Date.now();
 const token = store.get("token") || (()=>{ const a=new Uint8Array(16); crypto.getRandomValues(a); const t=[...a].map(b=>b.toString(16).padStart(2,"0")).join(""); store.set("token",t); return t; })();
 function connect(){
   try{ ws=new WebSocket(WS_URL); }catch(e){ return later(); }
@@ -450,15 +499,17 @@ function connect(){
     if(pend){ send(pend); pend=null; }
     ping();
   };
-  ws.onmessage=e=>{ let m; try{ m=JSON.parse(e.data); }catch(_){ return; } onMsg(m); };
+  ws.onmessage=e=>{ lastMsg=Date.now(); let m; try{ m=JSON.parse(e.data); }catch(_){ return; } onMsg(m); };
   ws.onclose=()=>{ wsOpen=false; netState(false,"Нет связи — переподключаемся…"); later(); };
   ws.onerror=()=>{};
 }
 function later(){ retry++; setTimeout(connect, Math.min(5000, 400*retry)); }
 function send(m){ m.token=token; if(wsOpen&&ws.readyState===1) ws.send(JSON.stringify(m)); else pend=m; }
 function ping(){ if(wsOpen) send({t:"ping",ts:performance.now()}); }
-setInterval(ping,5000);
-document.addEventListener("visibilitychange",()=>{ if(!document.hidden){ if(!wsOpen||ws.readyState>1){ try{ws.close()}catch(e){} } else ping(); } });
+function reconnectNow(){ try{ ws.onclose=null; ws.close(); }catch(e){} wsOpen=false; retry=0; connect(); }
+// соединение «умерло молча» (телефон уснул, сменилась сеть) — переподключаемся сами
+setInterval(()=>{ ping(); if(wsOpen && Date.now()-lastMsg>12000) reconnectNow(); },4000);
+document.addEventListener("visibilitychange",()=>{ if(!document.hidden){ if(!wsOpen||ws.readyState!==1||Date.now()-lastMsg>6000) reconnectNow(); else ping(); } });
 function netState(ok,txt){
   const n=$("net"); n.classList.toggle("on",!ok && (!!store.get("room")||!!pend));
   n.querySelector(".dot").classList.toggle("off",!ok); $("netT").textContent=txt||"";
@@ -496,7 +547,7 @@ function render(){
   if(s.phase==="lobby") renderLobby(s,false);
   else if(s.phase==="place") renderPlace(s);
   else if(s.phase==="battle") renderBattle(s);
-  else if(s.phase==="over"){ if(stripBusy) { renderBattle(s); afterStrip=()=>renderOver(st); } else renderOver(s); }
+  else if(s.phase==="over"){ if(stripBusy||cur==="s-battle") { renderBattle(s); idle(()=>setTimeout(()=>renderOver(st),600)); } else renderOver(s); }
   lastPhase=s.phase;
 }
 
@@ -588,7 +639,8 @@ function renderPlace(s){
   if(cur!=="s-place"){
     show("s-place"); board($("place"));
     const saved=store.get("place_"+s.code);
-    if(!placed){ placed = (saved && saved.length===s.me.kit.length && saved.every(i=>s.me.kit.some(([k])=>k===i.k))) ? saved : randomize(s.me.kit); }
+    if(!placed){ placed = (saved && saved.length===s.fleet.length && saved.every(i=>s.fleet.some(([k,n])=>k===i.k&&n===i.n))) ? saved : randomize(s.fleet); }
+    $("order").innerHTML="Снимаешь по порядку: "+s.me.kit.map(k=>`<span class="o" style="${vars(k)}" title="${C[k][3]}">${ico(k)}</span>`).join("<i>›</i>");
     sel=null; drawPlace(true);
   }
   const fr=$("foeReady"); const fo=s.foe;
@@ -607,27 +659,27 @@ function drawPlace(anim){
   placed.forEach((it,i)=>{ if(it.x==null) return; const d=itemEl(el,it,(anim?"drop ":"")+(sel===it.k?"sel":"")); if(anim) d.style.animationDelay=(i*.07)+"s"; });
   if(hover && sel){ const it=placed.find(i=>i.k===sel); const c={...it,x:hover[0],y:hover[1]}; const ok=fits(placed,c,sel);
     cellsOf(c).forEach(([x,y])=>cell(el,x,y)?.classList.add(ok?"ok":"no")); }
-  $("shelf").innerHTML=placed.map(it=>`<button class="p${it.x==null?" out":""}${sel===it.k?" sel":""}" data-k="${it.k}" style="${vars(it.k)}"><i>${ico(it.k)}</i>${C[it.k][3]}<em>${it.n}</em></button>`).join("");
+  $("shelf").innerHTML=placed.map(it=>`<button class="p${it.x==null?" out":""}${sel===it.k?" sel":""}" data-k="${it.k}" style="--i1:#4b2a6b;--i2:#a86bd8"><span class="sz">${"<b></b>".repeat(it.n)}</span><em>${it.n}</em></button>`).join("");
   $("shelf").querySelectorAll(".p").forEach(b=>b.onclick=()=>{ if(st.me.ready) return; sel = sel===b.dataset.k ? null : b.dataset.k; haptic(); hint(); drawPlace(); });
   store.set("place_"+st.code,placed);
   if(!st.me.ready) hint();
 }
 function hint(){
   const left=placed.filter(i=>i.x==null).length, it=placed.find(i=>i.k===sel);
-  $("hint").textContent = it ? `${C[it.k][3]}: нажми на клетку, куда поставить. «Повернуть» — развернуть`
-    : left ? `Не расставлено: ${left}. Выбери вещь внизу` : "Всё на месте. Нажми на вещь, чтобы передвинуть";
+  $("hint").textContent = it ? `Вешалка на ${it.n}: нажми на клетку, куда поставить. «Повернуть» — развернуть`
+    : left ? `Не расставлено: ${left}. Выбери вешалку внизу` : "Всё на месте. Нажми на вешалку, чтобы передвинуть";
 }
 function placeAt(x,y){
   if(st.me.ready) return;
   const hitIt=placed.find(i=>i.x!=null && cellsOf(i).some(([a,b])=>a===x&&b===y));
   if(hitIt && hitIt.k!==sel){ sel=hitIt.k; haptic(); hover=null; drawPlace(); return; }
-  if(!sel){ toast("Сначала выбери вещь внизу"); return; }
+  if(!sel){ toast("Сначала выбери вешалку внизу"); return; }
   const it=placed.find(i=>i.k===sel); const c={...it,x,y};
   if(hitIt && hitIt.k===sel && it.x===x && it.y===y){ sel=null; drawPlace(); return; }
   if(!fits(placed,c,sel)){
     const c2={...c,v:c.v?0:1};
     if(fits(placed,c2,sel)) Object.assign(it,c2);
-    else { notify("warning"); toast("Не помещается: вещи не должны касаться даже углами"); return; }
+    else { notify("warning"); toast("Не помещается: вешалки не должны касаться даже углами"); return; }
   } else Object.assign(it,c);
   haptic(); const next=placed.find(i=>i.x==null); sel=next?next.k:null; hover=null; drawPlace();
 }
@@ -635,66 +687,115 @@ $("place").addEventListener("click",e=>{ const c=e.target.closest(".cl"); if(c) 
 $("place").addEventListener("pointermove",e=>{ if(e.pointerType!=="mouse"||!sel) return; const c=e.target.closest(".cl"); const h=c?[+c.dataset.x,+c.dataset.y]:null;
   if(String(h)!==String(hover)){ hover=h; drawPlace(); } });
 $("place").addEventListener("pointerleave",()=>{ if(hover){ hover=null; drawPlace(); } });
-$("rnd").onclick=()=>{ placed=randomize(st.me.kit); sel=null; haptic(); drawPlace(true); };
+$("rnd").onclick=()=>{ placed=randomize(st.fleet); sel=null; haptic(); drawPlace(true); };
 $("clr").onclick=()=>{ placed.forEach(i=>{i.x=i.y=null}); sel=placed[0].k; drawPlace(); };
 $("rot").onclick=()=>{
-  const it=placed.find(i=>i.k===sel); if(!it){ toast("Выбери вещь, которую повернуть"); return; }
+  const it=placed.find(i=>i.k===sel); if(!it){ toast("Выбери вешалку, которую повернуть"); return; }
   if(it.x==null){ it.v=it.v?0:1; hint(); toast(it.v?"Будет стоять вертикально":"Будет лежать горизонтально",1200); return; }
   const c={...it,v:it.v?0:1};
   if(fits(placed,c,sel)){ Object.assign(it,c); haptic(); drawPlace(); } else { notify("warning"); toast("Так не повернуть — мешают края или другие вещи"); }
 };
 $("ready").onclick=()=>{
   if(st.me.ready){ send({t:"unready"}); return; }
-  if(placed.some(i=>i.x==null)){ toast("Сначала расставь все вещи"); notify("warning"); return; }
+  if(placed.some(i=>i.x==null)){ toast("Сначала расставь все вешалки"); notify("warning"); return; }
   unlock(); send({t:"place",items:placed.map(({k,x,y,v})=>({k,x,y,v}))}); haptic("medium");
 };
 
 /* ---------- бой ---------- */
-let stripBusy=false, afterStrip=null, stripQ=[];
-function scoreHtml(kitList,lost){ return kitList.map(([k])=>`<span class="s${lost.includes(k)?" off":""}">${ico(k)}</span>`).join(""); }
+let stripBusy=false, idleQ=[], stripQ=[], view="", swapT=0, pendShot=null, bannerT=0;
+function idle(fn){ if(stripBusy) idleQ.push(fn); else fn(); }
+function scoreHtml(kitList,lost){ const nx=kitList.find(k=>!lost.includes(k)); return kitList.map(k=>`<span class="s${lost.includes(k)?" off":k===nx?" next":""}" title="${C[k][3]}">${ico(k)}</span>`).join(""); }
+function banner(title,sub,her,small){
+  const b=$("banner"); b.className="banner"+(her?" her":"")+(small?" small":"");
+  b.querySelector("b").textContent=title; b.querySelector("span").textContent=sub||"";
+  void b.offsetWidth; b.classList.add("on"); clearTimeout(bannerT); bannerT=setTimeout(()=>b.classList.remove("on"),small?1100:1500);
+}
+// какое поле крупно: в свой ход — поле соперника, в чужой — своё (видно, куда стреляют)
+function applyView(v){
+  const s=st, foe=$("foe"), mine=$("mine"), fn=s.foe?.name||"Партнёр";
+  view=v;
+  const big = v==="foe" ? foe : mine, small = v==="foe" ? mine : foe;
+  $("bigSlot").appendChild(big); $("smallSlot").appendChild(small);
+  big.classList.remove("mini"); small.classList.add("mini");
+  const my = s.turn===s.you && s.phase==="battle";
+  $("bigLbl").textContent = v==="foe" ? (my?`🎯 Стреляй по полю ${fn}`:`Поле ${fn}`) : (s.phase==="battle" && !my ? `${fn} ${fem(s.foe?.g)?"целится":"целится"} в твоё поле…` : "Твоё поле");
+  $("bigLbl").classList.toggle("her", v==="mine");
+  $("smallLbl").textContent = v==="foe" ? "Твоё поле" : `Поле ${fn}`;
+  const foeSc=scoreHtml(s.foe?.kit||[],s.foe?.lost||[]), mySc=scoreHtml(s.me.kit,s.me.lost);
+  $("bigScore").innerHTML = v==="foe" ? foeSc : mySc; $("smallScore").innerHTML = v==="foe" ? mySc : foeSc;
+  mine.classList.toggle("under", v==="mine" && !my && s.phase==="battle");
+}
+function setLast(el,x,y){ el.querySelectorAll(".cl.last").forEach(c=>c.classList.remove("last")); cell(el,x,y)?.classList.add("last"); }
 function renderBattle(s){
-  const first=cur!=="s-battle";
+  const first=cur!=="s-battle", ev=s.ev||{};
   if(first){
-    show("s-battle"); board($("foe")); board($("mine"));
-    s.me.board.forEach(it=>itemEl($("mine"),it));
-    $("foeLbl").textContent=`Поле: ${s.foe?.name||"партнёр"}`;
+    show("s-battle"); board($("foe")); board($("mine")); view=""; clearTimeout(swapT);
+    s.me.board.forEach(it=>itemEl($("mine"),it,it.cloth?"sunk":""));
   }
   const foe=$("foe"), mine=$("mine");
-  for(const [x,y,r] of s.myShots){ const c=cell(foe,x,y); if(c && !c.classList.contains(r)) c.classList.add(r); }
+  for(const [x,y,r] of s.myShots){ const c=cell(foe,x,y); if(c && !c.classList.contains(r)){ c.classList.add(r); c.classList.remove("aim"); } }
   for(const [x,y,r] of s.foeShots){ const c=cell(mine,x,y); if(c && !c.classList.contains(r)) c.classList.add(r); }
   for(const it of s.foeSunk){ if(!foe.querySelector(`.it[data-k="${it.k}"]`)){ itemEl(foe,it,"sunk"); cellsOf(it).forEach(([x,y])=>cell(foe,x,y)?.classList.remove("hit")); } }
-  mine.querySelectorAll(".it").forEach(e=>e.classList.toggle("sunk",s.me.lost.includes(e.dataset.k)));
-  $("foeScore").innerHTML=scoreHtml(s.foe?.kit||[],s.foe?.lost||[]);
-  $("myScore").innerHTML=scoreHtml(s.me.kit,s.me.lost);
+  for(const it of s.me.board){ const e=mine.querySelector(`.it[data-k="${it.k}"]`); if(it.cloth && e && !e.classList.contains("sunk")){ e.remove(); itemEl(mine,it,"sunk"); } }
+  if(pendShot && (s.myShots.some(([x,y])=>x===pendShot.x&&y===pendShot.y) || ev.type==="resync")){ clearShot(); }
   const my=s.turn===s.you && s.phase==="battle";
   foe.classList.toggle("my",my); foe.classList.toggle("idle",!my);
-  const tb=$("turn"); tb.classList.toggle("her",!my);
-  $("turnT").textContent = s.phase!=="battle" ? "Игра окончена" : my ? "Твой ход — стреляй" : `Ходит ${s.foe?.name||"партнёр"}…`;
-  if(my && lastTurn!==s.you && s.phase==="battle" && !first){ tb.classList.remove("go"); void tb.offsetWidth; tb.classList.add("go"); sfx.turn(); haptic("medium"); }
+  const tb=$("turn"); tb.classList.toggle("her",!my && s.phase==="battle"); tb.classList.toggle("me",my);
+  const fn=s.foe?.name||"партнёр";
+  $("turnT").textContent = s.phase!=="battle" ? "Игра окончена" : my ? "Твой ход" : `Ход: ${fn}`;
+  const want = s.phase!=="battle" ? view||"foe" : my ? "foe" : "mine";
+  const turnChanged = lastTurn!==-1 && lastTurn!==s.turn && s.phase==="battle";
+  if(first || !view){ applyView(want); }
+  else if(turnChanged){
+    clearTimeout(swapT);
+    // даём досмотреть всплеск промаха, потом меняем поле и показываем, чей ход
+    swapT=setTimeout(()=>idle(()=>{ applyView(my?"foe":"mine"); turnFx(my); }), ev.type==="shot"?1000:0);
+  } else if(view===want) applyView(view);
+  if(first && s.phase==="battle"){ setTimeout(()=>turnFx(my,true),400); }
   lastTurn=s.turn;
   const fo=$("foeOnline"); const on=!!s.foe?.online;
   fo.querySelector(".dot").classList.toggle("off",!on);
   fo.querySelector("span").textContent= on ? `${s.foe.name} онлайн` : `${s.foe?.name||"Партнёр"} не в сети`;
-  if(on) fo.querySelector("span").classList.add("rtt-name");
 }
-let shooting=false;
+function turnFx(my,quiet){
+  if(!st||st.phase!=="battle") return;
+  const fn=st.foe?.name||"Партнёр";
+  const tb=$("turn"); tb.classList.remove("go"); void tb.offsetWidth; tb.classList.add("go");
+  if(my){ banner("Твой ход!",`Стреляй по полю ${fn}`); sfx.myTurn(); notify("success"); }
+  else { banner(`Ходит ${fn}`,`${fem(st.foe?.g)?"Она":"Он"} целится в твоё поле`,true); if(!quiet){ sfx.herTurn(); haptic("light"); } }
+}
+function clearShot(){ if(!pendShot) return; clearTimeout(pendShot.t); cell($("foe"),pendShot.x,pendShot.y)?.classList.remove("aim"); pendShot=null; }
+function fireAt(x,y,again){
+  const c=cell($("foe"),x,y); c.classList.add("aim");
+  pendShot={x,y,t:setTimeout(()=>{
+    // ответа нет — связь подвисла: переподключаемся и повторяем выстрел
+    if(!pendShot) return;
+    if(again){ clearShot(); toast("Не получилось отправить ход — проверь интернет и нажми ещё раз",3000); notify("error"); return; }
+    toast("Связь подвисла — переподключаемся…",1800); reconnectNow(); clearTimeout(pendShot.t); pendShot=null; fireAt(x,y,true);
+  }, again?4000:2500)};
+  send({t:"shot",x,y});
+}
 $("foe").addEventListener("click",e=>{
   const c=e.target.closest(".cl"); if(!c||!st||st.phase!=="battle") return;
-  if(st.turn!==st.you){ toast(`Сейчас ходит ${st.foe?.name||"партнёр"}`,1400); return; }
-  if(c.classList.contains("miss")||c.classList.contains("hit")||shooting) return;
+  if(view!=="foe") return;
+  if(st.turn!==st.you){ toast(`Сейчас ходит ${st.foe?.name||"партнёр"} — жди`,1400); haptic("light"); return; }
+  if(c.classList.contains("miss")||c.classList.contains("hit")) return;
+  if(pendShot){ return; }
   if(!st.foe?.online){ toast(`${st.foe?.name||"Партнёр"} не в сети — подожди`); return; }
-  unlock(); shooting=true; setTimeout(()=>shooting=false,600);
-  c.style.background="#ffffff22"; setTimeout(()=>c.style.background="",400);
-  send({t:"shot",x:+c.dataset.x,y:+c.dataset.y});
+  unlock(); haptic("light"); fireAt(+c.dataset.x,+c.dataset.y);
 });
 function onShot(ev,s,prev){
-  shooting=false;
   const mineShot=ev.by===s.you, el=mineShot?$("foe"):$("mine");
   if(cur!=="s-battle") return;
-  if(ev.res==="sunk"){ stripQ.push({mine:!mineShot,k:ev.item.k,left:ev.left,s}); nextStrip(); }
+  if(mineShot) clearShot();
+  if(ev.res==="sunk"){ stripQ.push({mine:!mineShot,k:ev.item.cloth,left:ev.left,s}); nextStrip(); }
+  const fn=s.foe?.name||"Партнёр", fe=fem(s.foe?.g);
   setTimeout(()=>{
-    if(ev.res==="miss"){ sfx.miss(); if(!mineShot) haptic("light"); }
-    else { boomAt(el,ev.x,ev.y); sfx.hit(); if(!mineShot){ el.classList.remove("shake"); void el.offsetWidth; el.classList.add("shake"); haptic("heavy"); } else haptic("medium"); }
+    setLast(el,ev.x,ev.y);
+    if(ev.res==="miss"){ sfx.miss(); haptic(mineShot?"light":"soft"); if(mineShot) banner("Мимо","",true,true); else banner(`${fn} ${fe?"промахнулась":"промахнулся"}`,"",false,true); }
+    else { boomAt(el,ev.x,ev.y); sfx.hit();
+      if(!mineShot){ el.classList.remove("shake"); void el.offsetWidth; el.classList.add("shake"); notify("warning"); if(ev.res==="hit") banner(`${fn} ${fe?"попала":"попал"} — стреляет ещё`,"",true,true); }
+      else { haptic("heavy"); if(ev.res==="hit") banner("Попал! Стреляй ещё","",false,true); } }
   },20);
 }
 
@@ -709,14 +810,14 @@ function nextStrip(){
   $("stripWho").textContent = mine ? (fem(s.me.g)?"Ты снимаешь":"Ты снимаешь") : `${foeName} снимает`;
   $("stripWhat").textContent=C[k][2];
   const total=(mine?s.me.kit:s.foe?.kit||[]).length;
-  $("stripLeft").textContent = left ? `Осталось вещей: ${left} из ${total}` : (s.level===3 ? "Это была последняя вещь 🔥" : "Это была последняя вещь");
+  $("stripLeft").textContent = left ? `Дальше по порядку: ${C[(mine?s.me.kit:s.foe?.kit||[])[total-left]]?.[3]?.toLowerCase()||"—"} · осталось ${left} из ${total}` : (s.level===3 ? "Это была последняя вещь 🔥" : "Это была последняя вещь");
   setTimeout(()=>{ strip.classList.add("on"); mine ? (sfx.sad(), notify("warning")) : (sfx.fanfare(), notify("success")); confetti(mine?["#ff2e7e","#ff86b6","#b79bff","#fff"]:null); },mine?250:350);
   stripTimer=setTimeout(closeStrip,3400);
 }
 function closeStrip(){
   clearTimeout(stripTimer); const strip=$("strip"); if(!strip.classList.contains("on")) return;
   strip.classList.remove("on");
-  setTimeout(()=>{ stripBusy=false; if(stripQ.length) return nextStrip(); if(afterStrip){ const f=afterStrip; afterStrip=null; f(); } },300);
+  setTimeout(()=>{ stripBusy=false; if(stripQ.length) return nextStrip(); const q=idleQ; idleQ=[]; q.forEach(f=>f()); },300);
 }
 $("strip").onclick=closeStrip;
 function confetti(cols){

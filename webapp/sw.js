@@ -1,5 +1,5 @@
 // Офлайн-режим: сначала сеть (чтобы всегда была свежая версия), без сети — из кэша.
-const CACHE = "tod18-v10";
+const CACHE = "tod18-v11";
 const FILES = ["./", "./index.html", "./sea.html", "./manifest.json", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png"];
 
 self.addEventListener("install", e => {
