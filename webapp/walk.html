@@ -18,19 +18,28 @@
 .pc .tk{width:30px;height:30px;font-size:13px}
 .pc small{display:block;color:var(--mut);font-size:11px;font-weight:700}
 .pc.on{border-color:var(--pc);background:color-mix(in srgb,var(--pc) 16%,transparent);box-shadow:0 0 26px -8px var(--pc)}
-/* поле-змейка */
-.board{--g:6px;position:relative;display:grid;grid-template-columns:repeat(5,1fr);grid-template-rows:repeat(6,1fr);gap:var(--g);aspect-ratio:5/6.2;width:100%}
-.c{position:relative;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font:800 13px var(--H);
-  background:linear-gradient(150deg,var(--z1),var(--z2));box-shadow:inset 0 0 0 1px #ffffff22,0 6px 16px -8px var(--z1);overflow:hidden}
-.c::after{content:"";position:absolute;inset:0;background:linear-gradient(120deg,transparent 30%,#ffffff22 50%,transparent 70%);background-size:300% 100%;animation:shine 6s linear infinite;animation-delay:var(--d)}
-.c i{font-style:normal;font-size:17px;line-height:1}
-.c b{opacity:.9}
-.c.z1{--z1:#3b2a8a;--z2:#5b3dbf}.c.z2{--z1:#9c1e5c;--z2:#d92f7a}.c.z3{--z1:#b8361a;--z2:#ff6a2b}
-.c.fin{--z1:#b88a12;--z2:#ffd166;color:#2a1600}
-.c.sp{box-shadow:inset 0 0 0 2px #ffffffaa,0 6px 16px -8px var(--z1)}
+/* поле-дорога */
+.board{position:relative;width:100%;max-width:480px;margin:0 auto;aspect-ratio:100/142;border-radius:22px;overflow:hidden;
+  background:radial-gradient(120% 60% at 50% 100%,#3b1a5c55,transparent 60%),radial-gradient(120% 50% at 50% 0%,#ff6a2b33,transparent 60%),linear-gradient(180deg,#2a0f1f,#1b0a22);
+  box-shadow:inset 0 0 0 1px #ffffff14}
+.board svg.map{position:absolute;inset:0;width:100%;height:100%}
+.road-dash{animation:dash 3s linear infinite}
+@keyframes dash{to{stroke-dashoffset:-12}}
+.deco{font-size:4.6px;opacity:.55}
+.zl{font:800 3.1px Manrope;letter-spacing:.3px;fill:#fff;opacity:.6;text-transform:uppercase}
+.c{position:absolute;width:12.6%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  font:800 12px/1 var(--H);background:radial-gradient(circle at 35% 30%,var(--z2),var(--z1));box-shadow:0 0 0 2.5px #ffffffcc,0 5px 0 color-mix(in srgb,var(--z1) 60%,#000),0 8px 16px #000a;overflow:hidden}
+.c::after{content:"";position:absolute;inset:0;background:linear-gradient(120deg,transparent 30%,#ffffff2a 50%,transparent 70%);background-size:300% 100%;animation:shine 6s linear infinite;animation-delay:var(--d)}
+.c i{font-style:normal;font-size:15px;line-height:1}
+.c b{opacity:.95}
+.c.sp b{font-size:8px;opacity:.8;margin-top:1px}
+.c.z1{--z1:#3b2a8a;--z2:#7b5cff}.c.z2{--z1:#8c1a52;--z2:#ff4f93}.c.z3{--z1:#a82e12;--z2:#ff7a3a}
+.c.fin{--z1:#b88a12;--z2:#ffe08a;color:#2a1600;width:17%;box-shadow:0 0 0 3px #fff,0 0 30px #ffd166,0 8px 16px #000a;animation:finp 2s ease-in-out infinite}
+.c.fin i{font-size:24px}
+@keyframes finp{50%{box-shadow:0 0 0 3px #fff,0 0 46px #ffd166,0 8px 16px #000a}}
+.c.st{--z1:#1e5c4a;--z2:#2ecc8f;width:15%;border-radius:12px;font-size:8px;letter-spacing:.04em}
 .c.land{animation:land .5s cubic-bezier(.3,1.6,.5,1)}
-@keyframes land{40%{transform:scale(1.15)}}
-.zone{position:absolute;left:-2px;font:800 9px Manrope;letter-spacing:.08em;text-transform:uppercase;color:#fff9;writing-mode:vertical-rl;transform:rotate(180deg)}
+@keyframes land{40%{transform:translate(-50%,-50%) scale(1.2)}}
 .tk{position:absolute;z-index:5;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font:800 14px var(--H);color:#fff;
   background:linear-gradient(135deg,var(--t1),var(--t2));box-shadow:0 0 0 3px #fff,0 6px 16px #0009;transition:left .2s ease,top .2s ease;pointer-events:none}
 .tk.hop{animation:hop .22s ease}
@@ -144,25 +153,60 @@ const getPlayers=initPlayers();
 soundBtn($("snd"));
 
 /* поле */
-function cellRC(i){ const r=Math.floor((i-1)/5), c=r%2===0?(i-1)%5:4-(i-1)%5; return [5-r,c]; }
+// дорога: змейка из 5 полос с плавными поворотами и лёгкой волной; точки 0..30 — равномерно по длине
+const BW=100; let BH=142, DENSE, CUM, LEN, CELL;
+function roadPts(){
+  const top=15, bot=BH-16, gap=(bot-top)/4, rows=[0,1,2,3,4].map(k=>bot-k*gap), x0=21, x1=79, r=gap/2, P=[];
+  rows.forEach((y,k)=>{ const ltr=k%2===0;
+    for(let t=0;t<=1.0001;t+=.02){ const x=ltr?x0+(x1-x0)*t:x1-(x1-x0)*t; P.push([x,y+Math.sin(t*Math.PI*2)*(k%2?-3.2:3.2)]); }
+    if(k<rows.length-1){ const cx=ltr?x1:x0;
+      for(let a=1;a<=24;a++){ const f=a/24*Math.PI, dx=Math.sin(f)*Math.min(r*.85,12.5)*(ltr?1:-1); P.push([cx+dx, y-r+Math.cos(f)*r]); } }
+  });
+  return P;
+}
+function geo(){
+  const bw=$("board").parentNode.clientWidth||358, vh=parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--vh"))||innerHeight;
+  BH=Math.max(122,Math.min(175,(vh-200)/Math.min(bw,480)*100));
+  DENSE=roadPts(); CUM=[0]; for(let i=1;i<DENSE.length;i++) CUM.push(CUM[i-1]+Math.hypot(DENSE[i][0]-DENSE[i-1][0],DENSE[i][1]-DENSE[i-1][1]));
+  LEN=CUM[CUM.length-1]; CELL=Array.from({length:31},(_,k)=>at(LEN*(k===0?0:(k+.15)/30.15)));
+  $("board").style.aspectRatio=`100/${BH.toFixed(1)}`;
+}
+function at(s){ let i=CUM.findIndex(v=>v>=s); if(i<=0) return DENSE[Math.max(0,i)]; const f=(s-CUM[i-1])/(CUM[i]-CUM[i-1]); return [DENSE[i-1][0]+(DENSE[i][0]-DENSE[i-1][0])*f, DENSE[i-1][1]+(DENSE[i][1]-DENSE[i-1][1])*f]; }
+const segPts=(a,b)=>DENSE.filter((_,i)=>CUM[i]>=a&&CUM[i]<=b).map(p=>p.map(v=>v.toFixed(2)).join(",")).join(" ");
+function mapSvg(){
+  const cut=k=>LEN*((k+.5+.15)/30.15);
+  const parts=[[0,cut(10),ZC[1]],[cut(10),cut(20),ZC[2]],[cut(20),LEN,ZC[3]]];
+  const all=segPts(0,LEN);
+  const deco=[["🌹",6,114],["🍓",50,114],["🕯️",94,112],["💋",30,86],["🍷",70,86],["🖤",6,58],["🔥",50,58],["⛓️",94,56],["🍒",30,30],["💦",70,30],["👅",8,6]]
+    .map(([e,x,y])=>`<text class="deco" x="${x}" y="${(y/142*BH).toFixed(1)}" text-anchor="middle">${e}</text>`).join("");
+  return `<svg class="map" viewBox="0 0 ${BW} ${BH}" preserveAspectRatio="none">
+    <defs><filter id="glw" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="1.6"/></filter></defs>
+    ${parts.map(([a,b,c])=>`<polyline points="${segPts(a,b)}" fill="none" stroke="${c}" stroke-width="15" stroke-linecap="round" stroke-linejoin="round" opacity=".55" filter="url(#glw)"/>`).join("")}
+    <polyline points="${all}" fill="none" stroke="#ffffff30" stroke-width="12.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <polyline points="${all}" fill="none" stroke="#24102a" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+    <polyline class="road-dash" points="${all}" fill="none" stroke="#ffffff55" stroke-width=".7" stroke-dasharray="3 3" stroke-linecap="round"/>
+    ${deco}
+    <text class="zl" x="3" y="${BH-2}">🟣 разогрев</text><text class="zl" x="97" y="${(BH*.59).toFixed(1)}" text-anchor="end">🩷 жарко</text><text class="zl" x="3" y="${(BH*.4).toFixed(1)}">🔥 без тормозов</text>
+  </svg>`;
+}
 function drawBoard(){
-  let h="";
-  for(let i=1;i<=30;i++){ const [r,c]=cellRC(i), z=zoneOf(i), sp=SPEC[i];
-    h+=`<div class="c ${i===30?"fin":"z"+z}${sp?" sp":""}" id="c${i}" style="grid-row:${r+1};grid-column:${c+1};--d:${(i*.2).toFixed(1)}s"><b>${i===30?"":i}</b>${i===30?"<i>👑</i>":sp?`<i>${SPEC_IC[sp.k]}</i>`:""}</div>`; }
+  geo(); let h=mapSvg();
+  const P=(k)=>`left:${(CELL[k][0]/BW*100).toFixed(2)}%;top:${(CELL[k][1]/BH*100).toFixed(2)}%`;
+  h+=`<div class="c st" id="c0" style="${P(0)}">СТАРТ</div>`;
+  for(let i=1;i<=30;i++){ const z=zoneOf(i), sp=SPEC[i];
+    h+=`<div class="c ${i===30?"fin":"z"+z}${sp?" sp":""}" id="c${i}" style="${P(i)};--d:${(i*.2).toFixed(1)}s">${i===30?"<i>👑</i>":sp?`<i>${SPEC_IC[sp.k]}</i><b>${i}</b>`:`<b>${i}</b>`}</div>`; }
   h+=PL.map((p,i)=>`<div class="tk" id="tk${i}" style="--t1:${TOKC[i][0]};--t2:${TOKC[i][1]}">${p.name[0].toUpperCase()}</div>`).join("");
   $("board").innerHTML=h;
   placeTokens();
 }
 function placeTokens(){
-  const b=$("board").getBoundingClientRect();
-  PL.forEach((_,i)=>{ const t=$("tk"+i), p=pos[i];
-    let x,y;
-    if(p===0){ const c=$("c1").getBoundingClientRect(); x=c.left-b.left+c.width/2-17+(i?14:-14); y=c.bottom-b.top-10; }
-    else { const c=$("c"+p).getBoundingClientRect(); const same=pos[0]===pos[1]; x=c.left-b.left+c.width/2-17+(same?(i?11:-11):0); y=c.top-b.top+c.height/2-17+(same?(i?6:-6):0); }
-    t.style.left=x+"px"; t.style.top=y+"px"; t.classList.toggle("act",i===turn);
+  PL.forEach((_,i)=>{ const t=$("tk"+i), p=pos[i], same=pos[0]===pos[1];
+    t.style.left=`calc(${(CELL[p][0]/BW*100).toFixed(2)}% - 17px + ${same?(i?11:-11):0}px)`;
+    t.style.top=`calc(${(CELL[p][1]/BH*100).toFixed(2)}% - 26px + ${same?(i?5:-5):0}px)`;
+    t.classList.toggle("act",i===turn);
   });
 }
-addEventListener("resize",()=>PL.length&&placeTokens());
+addEventListener("resize",()=>{ if(PL.length&&!busy) drawBoard(); });
 function drawWho(){
   $("who").innerHTML=PL.map((p,i)=>`<div class="pc${i===turn?" on":""}" style="--pc:${TOKC[i][1]}"><span class="tk" style="--t1:${TOKC[i][0]};--t2:${TOKC[i][1]}">${p.name[0].toUpperCase()}</span><div>${p.name}<small>${pos[i]?`клетка ${pos[i]}`:"на старте"}</small></div></div>`).join("");
 }
