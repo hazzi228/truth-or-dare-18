@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Морской бой 18+</title>
+<meta name="claude:search" content="Превью дизайна режима «Морской бой 18+» для игры для двоих: шесть анимированных экранов телефона — выбор игры, выбор пола и уровня, приглашение партнёра, расстановка одежды на поле 10×10 и бой. Вместо кораблей на поле лежат вещи, попадание заставляет снять вещь. Тёмный винно-розовый стиль с бирюзовой водой, переливы и конфетти. Похоже на классический морской бой и стрип-игры.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Manrope:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;
+  --bg:#140a14;--card:#22101f;--card2:#2d1429;--ink:#fbe9f3;--mut:#b58ea6;
+  --pink:#ff2e7e;--orange:#ff8a3d;--violet:#7b5cff;--sea:#3de0ff;--gold:#ffd166;--ok:#2ecc8f;
+  --sea1:#0c1430;--sea2:#101c3e}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--bg)}
+body{margin:0;background:radial-gradient(120% 60% at 50% -10%,#4a0f37 0%,var(--bg) 55%) fixed,var(--bg);color:var(--ink);
+  font:16px/1.5 Manrope,system-ui,sans-serif;overflow-x:clip}
+@property --a{syntax:'<angle>';inherits:false;initial-value:0deg}
+.top{padding:40px max(5vw,16px) 8px;max-width:1240px;margin:0 auto}
+.top h1{font:800 clamp(32px,6vw,52px)/1.05 Unbounded,sans-serif;margin:0 0 12px;
+  background:linear-gradient(90deg,#fff,#ffb3d0,var(--sea),#fff);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 6s linear infinite}
+.top p{margin:0;color:var(--mut);max-width:62ch}
+.top small{display:block;margin-top:8px;color:var(--mut);font-size:13px}
+@keyframes shine{to{background-position:300% 0}}
+.wall{display:flex;flex-wrap:wrap;justify-content:center;gap:40px 28px;padding:32px max(3vw,12px) 64px;max-width:1240px;margin:0 auto}
+figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:14px}
+figcaption{text-align:center;max-width:300px}
+figcaption b{display:block;font:700 15px Unbounded,sans-serif}
+figcaption span{color:var(--mut);font-size:14px}
+
+/* ---------- телефон ---------- */
+.ph{width:320px;height:660px;border-radius:46px;border:10px solid #050305;position:relative;overflow:hidden;flex:none;
+  background:radial-gradient(120% 70% at 50% -10%,#4a0f37 0%,#170b18 58%);box-shadow:0 30px 70px #000a,0 0 0 1px #ffffff14,inset 0 0 0 1px #ffffff0c}
+.ph::before{content:"";position:absolute;top:8px;left:50%;width:96px;height:26px;margin-left:-48px;background:#050305;border-radius:20px;z-index:20}
+.scr{position:absolute;inset:0;padding:48px 16px 18px;display:flex;flex-direction:column;gap:12px}
+.ttl{font:800 22px/1.1 Unbounded,sans-serif;margin:0}
+.sub{font-size:13px;color:var(--mut);margin:0}
+.btn{border:0;border-radius:16px;padding:14px;font:800 15px Manrope,sans-serif;color:#fff;width:100%;cursor:pointer;position:relative;overflow:hidden;
+  background:linear-gradient(90deg,var(--pink),var(--orange),var(--pink));background-size:200% 100%;animation:shine 3s linear infinite}
+.btn::after{content:"";position:absolute;top:0;bottom:0;width:40%;left:-60%;background:linear-gradient(90deg,transparent,#ffffff55,transparent);transform:skewX(-20deg);animation:glint 2.8s ease-in-out infinite}
+@keyframes glint{60%,100%{left:130%}}
+.btn.gh{background:#ffffff12;animation:none;color:var(--ink)}
+.btn.gh::after{display:none}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:800;padding:5px 10px;border-radius:99px;background:#ffffff12}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 0 #2ecc8f88;animation:ping 1.6s infinite}
+@keyframes ping{70%{box-shadow:0 0 0 8px #2ecc8f00}100%{box-shadow:0 0 0 0 #2ecc8f00}}
+
+/* ---------- 1. выбор игры ---------- */
+.mode{position:relative;border-radius:24px;padding:2px;flex:1;cursor:pointer;
+  background:conic-gradient(from var(--a),var(--c1),var(--c2),var(--c3),var(--c1));animation:spin 4s linear infinite}
+@keyframes spin{to{--a:360deg}}
+.mode .in{height:100%;border-radius:22px;background:linear-gradient(160deg,#2a1027,#160a17);padding:18px;display:flex;flex-direction:column;justify-content:flex-end;gap:6px;position:relative;overflow:hidden}
+.mode h3{margin:0;font:800 19px/1.15 Unbounded,sans-serif}
+.mode p{margin:0;font-size:13px;color:var(--mut)}
+.mode svg.art{position:absolute;top:14px;right:10px;width:150px;height:130px}
+.new{position:absolute;top:14px;left:14px;font:800 11px Manrope;padding:4px 9px;border-radius:99px;color:#160a17;
+  background:linear-gradient(90deg,var(--sea),#9ff3ff,var(--sea));background-size:200% 100%;animation:shine 2s linear infinite}
+.flt{animation:flt 3.4s ease-in-out infinite}
+.flt2{animation:flt 3.4s ease-in-out -1.7s infinite}
+@keyframes flt{50%{transform:translateY(-8px) rotate(-3deg)}}
+
+/* ---------- 2. пол и уровень ---------- */
+.sex{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.sx{border-radius:20px;padding:14px 10px;background:#ffffff0d;border:2px solid transparent;text-align:center;transition:.35s;cursor:pointer}
+.sx .g{font:800 40px/1 Unbounded;display:block;transition:.35s}
+.sx b{font-size:14px}
+.sx.on{border-color:var(--cc);background:color-mix(in srgb,var(--cc) 18%,transparent);box-shadow:0 0 30px -6px var(--cc);transform:translateY(-3px)}
+.sx.on .g{color:var(--cc);transform:scale(1.12)}
+.lv{display:flex;flex-direction:column;gap:8px}
+.lvl{border-radius:18px;padding:11px 12px;background:#ffffff0b;border:2px solid transparent;transition:.35s;cursor:pointer}
+.lvl .h{display:flex;justify-content:space-between;align-items:center;gap:10px;font-weight:800;font-size:14px}
+.lvl .h i{text-align:right}
+.lvl .h i{font-style:normal;font-size:11px;color:var(--mut);font-weight:700}
+.heat{height:5px;border-radius:9px;background:#ffffff14;margin:7px 0 8px;overflow:hidden}
+.heat span{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,var(--sea),var(--pink),var(--orange));background-size:268px 100%}
+.ics{display:flex;gap:5px;flex-wrap:wrap}
+.ics .ic{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:#ffffff10}
+.ics .ic svg{width:21px;height:21px;fill:#fff}
+.lvl.on{border-color:var(--pink);background:#ff2e7e1c;box-shadow:0 0 34px -10px var(--pink)}
+.lvl.on .ic{animation:pop .45s cubic-bezier(.3,1.6,.5,1) both}
+@keyframes pop{from{transform:scale(0);opacity:0}}
+
+/* ---------- 3. лобби ---------- */
+.code{display:flex;gap:8px;justify-content:center}
+.code span{width:50px;height:62px;border-radius:14px;display:grid;place-items:center;font:800 28px Unbounded;background:#ffffff10;border:1px solid #ffffff1c;
+  animation:codeIn .6s cubic-bezier(.3,1.5,.5,1) both}
+.code span:nth-child(2){animation-delay:.08s}.code span:nth-child(3){animation-delay:.16s}.code span:nth-child(4){animation-delay:.24s}
+@keyframes codeIn{from{transform:translateY(20px) rotateX(80deg);opacity:0}}
+.radar{position:relative;height:200px;display:grid;place-items:center}
+.radar .ring{position:absolute;width:90px;height:90px;border-radius:50%;border:2px solid var(--pink);opacity:0;animation:ring 2.4s ease-out infinite}
+.radar .ring:nth-child(2){animation-delay:.8s}.radar .ring:nth-child(3){animation-delay:1.6s}
+@keyframes ring{0%{transform:scale(.6);opacity:.9}100%{transform:scale(2.3);opacity:0}}
+.av{width:66px;height:66px;border-radius:50%;display:grid;place-items:center;font:800 24px Unbounded;position:absolute;z-index:2}
+.av.me{background:linear-gradient(135deg,#3d6bff,#6fc3ff);left:34px;box-shadow:0 0 30px -4px #6fc3ff}
+.av.her{background:linear-gradient(135deg,var(--pink),#ff9ac8);right:34px;box-shadow:0 0 30px -4px var(--pink);opacity:0;transform:scale(.3)}
+.av.slot{right:34px;background:transparent;border:2px dashed #ffffff40;color:#ffffff60;font-size:26px}
+.link{position:absolute;left:100px;right:100px;height:3px;top:50%;margin-top:-1px;border-radius:3px;background:linear-gradient(90deg,#6fc3ff,var(--pink));transform:scaleX(0);transform-origin:left}
+.link i{position:absolute;top:-2px;width:7px;height:7px;border-radius:50%;background:#fff;box-shadow:0 0 8px #fff;animation:run 1.2s linear infinite}
+.link i:nth-child(2){animation-delay:.4s}.link i:nth-child(3){animation-delay:.8s}
+@keyframes run{from{left:0}to{left:100%}}
+.lobby.joined .av.her{animation:join .7s cubic-bezier(.3,1.6,.5,1) forwards}
+.lobby.joined .av.slot{opacity:0;transition:.2s}
+.lobby.joined .link{transform:scaleX(1);transition:transform .6s .4s cubic-bezier(.2,.8,.2,1)}
+.lobby.joined .ring{border-color:var(--ok)}
+@keyframes join{to{opacity:1;transform:scale(1)}}
+.stat{text-align:center;font-weight:800;min-height:46px}
+.stat .w{color:var(--mut)}
+.stat .j{display:none;color:var(--ok)}
+.lobby.joined .stat .w{display:none}
+.lobby.joined .stat .j{display:block;animation:pop .5s cubic-bezier(.3,1.6,.5,1)}
+.only{display:flex;justify-content:center}
+
+/* ---------- поле ---------- */
+.bd{--c:24px;display:grid;grid-template-columns:repeat(10,var(--c)) 18px;grid-template-rows:16px repeat(10,var(--c));gap:0;position:relative;justify-content:center;
+  margin:0 auto}
+.bd .lt{grid-row:1;text-align:center;font:800 10px/16px Manrope;color:var(--mut)}
+.bd .nm{grid-column:11;text-align:center;font:800 10px Manrope;color:var(--mut);display:grid;place-items:center}
+.cl{position:relative;border:1px solid #6fc3ff1c;margin:-.5px;background:linear-gradient(180deg,var(--sea1),var(--sea2))}
+.bd .water{grid-column:1/11;grid-row:2/12;border-radius:6px;overflow:hidden;pointer-events:none;position:relative;z-index:0}
+.bd .water::before,.bd .water::after{content:"";position:absolute;inset:-40% -60%;background:repeating-linear-gradient(170deg,transparent 0 22px,#3de0ff10 22px 26px,transparent 26px 48px);animation:wave 7s linear infinite}
+.bd .water::after{animation-duration:11s;animation-direction:reverse;opacity:.6}
+@keyframes wave{to{transform:translate(48px,12px)}}
+.cl{z-index:1;background:transparent}
+.bd .bg{grid-column:1/11;grid-row:2/12;background:linear-gradient(180deg,#0c1430,#120f33);border-radius:6px;box-shadow:inset 0 0 0 1px #6fc3ff26,0 0 30px -10px #3de0ff55}
+.bd.mini{--c:13px;grid-template-columns:repeat(10,var(--c)) 13px;grid-template-rows:11px repeat(10,var(--c))}
+.bd.mini .lt,.bd.mini .nm{font-size:7px;line-height:11px}
+.cl.tg{box-shadow:inset 0 0 0 2px var(--ok);background:#2ecc8f22}
+.foe .cl{cursor:crosshair}
+.foe .cl:hover{background:#ffffff14}
+/* предметы-корабли */
+.it{position:relative;z-index:2;margin:2px;border-radius:7px;display:grid;place-items:center;overflow:hidden;
+  background:linear-gradient(135deg,var(--i1),var(--i2));box-shadow:0 4px 14px -4px var(--i1),inset 0 0 0 1px #ffffff40}
+.it::before{content:"";position:absolute;inset:3px;border-radius:5px;border:1px dashed #ffffff55}
+.it::after{content:"";position:absolute;top:-20%;bottom:-20%;width:35%;left:-60%;background:linear-gradient(90deg,transparent,#ffffff60,transparent);transform:skewX(-20deg);animation:glint 3.6s ease-in-out infinite;animation-delay:var(--dl,0s)}
+.it svg{width:min(20px,80%);height:auto;fill:#fff;filter:drop-shadow(0 1px 1px #0005);position:relative;z-index:1}
+.mini .it{margin:1px;border-radius:4px}.mini .it::before{display:none}.mini .it svg{width:9px}
+.drop{animation:drop .6s cubic-bezier(.3,1.5,.5,1) both}
+@keyframes drop{from{transform:translateY(-40px) scale(.6);opacity:0}}
+/* выстрелы */
+.mk{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;z-index:3}
+.miss .mk::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--sea);box-shadow:0 0 8px var(--sea)}
+.miss .mk::after{content:"";position:absolute;width:100%;height:100%;border-radius:50%;border:2px solid var(--sea);animation:spl .7s ease-out forwards}
+@keyframes spl{from{transform:scale(.2);opacity:1}to{transform:scale(1.6);opacity:0}}
+.hit .mk{background:radial-gradient(circle,#ff2e7e 0 30%,#ff2e7e55 31% 55%,transparent 56%);animation:hitp 1.2s ease-in-out infinite}
+.hit .mk::before,.hit .mk::after{content:"";position:absolute;width:62%;height:2.5px;border-radius:2px;background:#fff;transform:rotate(45deg)}
+.hit .mk::after{transform:rotate(-45deg)}
+@keyframes hitp{50%{transform:scale(1.15)}}
+.boom{position:absolute;width:60px;height:60px;margin:-18px;border-radius:50%;pointer-events:none;z-index:6;
+  background:radial-gradient(circle,#fff 0 12%,#ffd166 13% 30%,#ff2e7e 31% 50%,transparent 51%);animation:boom .5s ease-out forwards}
+@keyframes boom{from{transform:scale(.2);opacity:1}to{transform:scale(1.5);opacity:0}}
+.sunk{animation:sunk .8s ease both;filter:saturate(.35)}
+.sunk::after{display:none}
+@keyframes sunk{from{transform:scale(1.25);filter:saturate(1) brightness(1.8)}}
+.mini .cl.hit .mk::before,.mini .cl.hit .mk::after{height:1.5px}
+.mini .miss .mk::before{width:3px;height:3px}
+/* полоса хода */
+.turn{border-radius:14px;padding:9px 12px;font-weight:800;font-size:14px;display:flex;justify-content:space-between;align-items:center;transition:.4s;
+  background:linear-gradient(90deg,#ff2e7e33,#ff8a3d33);box-shadow:inset 0 0 0 1px #ff2e7e66}
+.turn.her{background:#ffffff0d;box-shadow:inset 0 0 0 1px #ffffff1c;color:var(--mut)}
+.turn .t{font-variant-numeric:tabular-nums}
+.score{display:flex;gap:4px;flex-wrap:wrap}
+.score .s{width:22px;height:22px;border-radius:7px;display:grid;place-items:center;background:#ffffff10;transition:.4s}
+.score .s svg{width:15px;fill:#fff;opacity:.85}
+.score .s.off{background:var(--pink);box-shadow:0 0 12px -2px var(--pink)}
+.score .s.off svg{opacity:1}
+.row2{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.lbl{font-size:12px;font-weight:800;color:var(--mut)}
+/* модалка «снято» */
+.strip{position:absolute;inset:0;z-index:15;display:grid;place-items:center;background:#0b050dcc;opacity:0;pointer-events:none;transition:opacity .25s}
+.strip.on{opacity:1}
+.strip .rays{position:absolute;width:520px;height:520px;border-radius:50%;
+  background:repeating-conic-gradient(from 0deg,#ffd16633 0 8deg,transparent 8deg 20deg);animation:rot 8s linear infinite;
+  -webkit-mask:radial-gradient(circle,#000 0 25%,transparent 62%);mask:radial-gradient(circle,#000 0 25%,transparent 62%)}
+@keyframes rot{to{transform:rotate(360deg)}}
+.strip .cd{position:relative;text-align:center;padding:22px 20px;border-radius:26px;width:250px;background:linear-gradient(160deg,#3a1433,#1d0b1c);box-shadow:0 0 0 2px #ffd16655,0 20px 60px #000c}
+.strip.on .cd{animation:cdIn .55s cubic-bezier(.3,1.5,.5,1)}
+@keyframes cdIn{from{transform:scale(.4) rotate(-8deg);opacity:0}}
+.strip .big{width:96px;height:96px;margin:0 auto 10px;border-radius:26px;display:grid;place-items:center;background:linear-gradient(135deg,var(--i1),var(--i2));box-shadow:0 10px 40px -8px var(--i1)}
+.strip .big svg{width:62px;fill:#fff}
+.strip.on .big{animation:yank 1.6s cubic-bezier(.5,0,.3,1) .5s both}
+@keyframes yank{0%,30%{transform:none}55%{transform:translateY(-14px) rotate(8deg) scale(1.08)}100%{transform:translateY(0) rotate(0)}}
+.strip .who{color:var(--mut);font-weight:800;font-size:14px}
+.strip .what{font:800 26px/1.15 Unbounded,sans-serif;margin:4px 0 8px;background:linear-gradient(90deg,#fff,var(--gold),#ffb3d0,#fff);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 2.4s linear infinite}
+.strip .left{font-size:13px;color:var(--mut)}
+.cf{position:absolute;width:8px;height:12px;border-radius:2px;top:40%;left:50%;z-index:16;pointer-events:none;animation:cf 1.6s cubic-bezier(.2,.7,.4,1) forwards}
+@keyframes cf{to{transform:translate(var(--x),var(--y)) rotate(var(--r));opacity:0}}
+/* полка в расстановке */
+.shelf{display:flex;gap:6px;flex-wrap:wrap}
+.shelf .p{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:800;padding:5px 9px 5px 5px;border-radius:11px;background:#ffffff0c}
+.shelf .p i{width:22px;height:22px;border-radius:7px;display:grid;place-items:center;background:linear-gradient(135deg,var(--i1),var(--i2))}
+.shelf .p i svg{width:15px;fill:#fff}
+.shelf .p em{font-style:normal;color:var(--mut);font-weight:700}
+.tools{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+/* финал */
+.win{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:10px;position:relative}
+.crown{width:120px;height:96px;animation:flt 3s ease-in-out infinite}
+.win h2{margin:0;font:800 30px/1.05 Unbounded,sans-serif;background:linear-gradient(90deg,var(--gold),#fff,var(--pink),var(--gold));background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 3s linear infinite}
+.tally{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%}
+.tally div{background:#ffffff0c;border-radius:14px;padding:10px 4px}
+.tally b{display:block;font:800 20px Unbounded}
+.tally span{font-size:11px;color:var(--mut);font-weight:700}
+.fw{position:absolute;width:5px;height:5px;border-radius:50%;pointer-events:none;animation:fw 1.3s cubic-bezier(.1,.7,.3,1) forwards}
+@keyframes fw{to{transform:translate(var(--x),var(--y));opacity:0}}
+.wish{width:100%;border-radius:18px;padding:12px;background:linear-gradient(135deg,#ff2e7e26,#ffd16622);box-shadow:inset 0 0 0 1px #ffd16655;font-size:14px;font-weight:700}
+.turn{margin-right:46px}
+.snd{position:absolute;top:48px;right:16px;height:38px!important;z-index:9;width:36px;height:36px;border-radius:12px;border:0;background:#ffffff12;display:grid;place-items:center;cursor:pointer}
+.snd svg{width:18px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>Морской бой 18+</h1>
+  <p>Превью дизайна нового режима: 6 экранов, всё анимировано. На экране боя можно стрелять самому — нажимай на клетки поля партнёра.</p>
+  <small>Имена Игорь и Кармен — пример.</small>
+</header>
+
+<main class="wall">
+  <!-- 1 -->
+  <figure>
+    <div class="ph"><div class="scr">
+      <p class="sub" style="margin-top:6px">Игорь, привет</p>
+      <h2 class="ttl" style="font-size:26px">Во что<br>играем?</h2>
+      <div class="mode" style="--c1:#7b5cff;--c2:#ff2e7e;--c3:#ffb3d0"><div class="in">
+        <svg class="art" viewBox="0 0 150 130">
+          <g class="flt"><rect x="20" y="18" width="62" height="86" rx="12" fill="#7b5cff" transform="rotate(-12 51 61)"/><text x="44" y="75" font-family="Unbounded" font-weight="800" font-size="38" fill="#fff" transform="rotate(-12 51 61)">?</text></g>
+          <g class="flt2"><rect x="70" y="14" width="62" height="86" rx="12" fill="#ff2e7e" transform="rotate(10 101 57)"/><text x="94" y="71" font-family="Unbounded" font-weight="800" font-size="38" fill="#fff" transform="rotate(10 101 57)">!</text></g>
+        </svg>
+        <h3>Правда<br>или действие</h3><p>326 заданий, 4 уровня жара</p>
+      </div></div>
+      <div class="mode" style="--c1:#3de0ff;--c2:#ff2e7e;--c3:#ffd166;animation-duration:3s"><div class="in">
+        <span class="new">Новое</span>
+        <svg class="art" viewBox="0 0 150 130" id="art2"></svg>
+        <h3>Морской бой<br>18+</h3><p>Онлайн на двоих: попал — снимай</p>
+      </div></div>
+    </div></div>
+    <figcaption><b>1. Выбор игры</b><span>Рамки карточек переливаются, иконки покачиваются.</span></figcaption>
+  </figure>
+
+  <!-- 2 -->
+  <figure>
+    <div class="ph"><div class="scr" id="s2">
+      <h2 class="ttl">Кто ты?</h2>
+      <p class="sub">От пола зависит набор одежды на поле</p>
+      <div class="sex">
+        <div class="sx" data-g="m" style="--cc:#6fc3ff"><span class="g">♂</span><b>Парень</b></div>
+        <div class="sx on" data-g="f" style="--cc:#ff5c9e"><span class="g">♀</span><b>Девушка</b></div>
+      </div>
+      <h2 class="ttl" style="font-size:17px;margin-top:4px">Насколько жарко?</h2>
+      <div class="lv" id="lv"></div>
+      <button class="btn" style="margin-top:auto">Дальше</button>
+    </div></div>
+    <figcaption><b>2. Пол и уровень</b><span>С каждым уровнем на поле прибавляются вещи — видно, до чего дойдёт.</span></figcaption>
+  </figure>
+
+  <!-- 3 -->
+  <figure>
+    <div class="ph"><div class="scr lobby" id="lobby">
+      <h2 class="ttl">Пригласи<br>партнёра</h2>
+      <p class="sub">Отправь код или ссылку — зайдёт только один человек</p>
+      <div class="code"><span>K</span><span>X</span><span>7</span><span>Q</span></div>
+      <div class="radar">
+        <div class="ring"></div><div class="ring"></div><div class="ring"></div>
+        <div class="link"><i></i><i></i><i></i></div>
+        <div class="av me">И</div>
+        <div class="av slot">?</div>
+        <div class="av her">К</div>
+      </div>
+      <div class="stat"><div class="w">Ждём второго игрока…</div><div class="j">Кармен подключилась<br><span class="chip" style="color:var(--ink)"><i class="dot"></i>онлайн · 24 мс</span></div></div>
+      <div class="only"><span class="chip">Комната на 2 игроков — закрыта для остальных</span></div>
+      <button class="btn" style="margin-top:auto">Отправить приглашение</button>
+    </div></div>
+    <figcaption><b>3. Комната на двоих</b><span>Код появляется по буквам, радар ждёт, партнёр «влетает» — связь на 2 игроков.</span></figcaption>
+  </figure>
+
+  <!-- 4 -->
+  <figure>
+    <div class="ph"><div class="scr">
+      <div class="row2"><h2 class="ttl">Расставь<br>одежду</h2><span class="chip"><i class="dot"></i>Кармен готова</span></div>
+      <div class="bd" id="place"></div>
+      <div class="shelf" id="shelf"></div>
+      <div class="tools"><button class="btn gh" id="shuffle">Случайно</button><button class="btn gh">Повернуть</button></div>
+      <button class="btn" style="margin-top:auto">Я готов</button>
+    </div></div>
+    <figcaption><b>4. Расстановка</b><span>Поле 10×10: буквы сверху, цифры справа. Вещи падают на клетки, зелёным — куда можно поставить.</span></figcaption>
+  </figure>
+
+  <!-- 5 -->
+  <figure>
+    <div class="ph" id="battle"><div class="scr" style="gap:9px">
+      <div class="turn" id="turn"><span id="turnT">Твой ход</span><span class="t" id="clock">12:48</span></div>
+      <div class="row2"><span class="lbl">Поле Кармен</span><div class="score" id="herScore"></div></div>
+      <div class="bd foe" id="foe"></div>
+      <div class="row2" style="align-items:flex-start;margin-top:2px">
+        <div><span class="lbl">Твоё поле</span><div class="score" id="myScore" style="margin-top:6px"></div>
+          <p class="sub" style="margin-top:8px;max-width:120px">Кармен видит твои промахи и попадания сразу — у вас одна игра на двоих.</p></div>
+        <div class="bd mini" id="mine"></div>
+      </div>
+    </div>
+    <button class="snd" id="snd" aria-label="Звук"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z" fill="#fff" stroke="none"/><path id="sndw" d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg></button>
+    <div class="strip" id="strip"><div class="rays"></div><div class="cd" id="stripCd">
+      <div class="big" id="stripBig"></div>
+      <div class="who" id="stripWho">Кармен снимает</div>
+      <div class="what" id="stripWhat">футболку</div>
+      <div class="left" id="stripLeft">Осталось вещей: 5</div>
+    </div></div>
+    </div>
+    <figcaption><b>5. Бой</b><span>Мимо — всплеск, попал — вспышка, вещь целиком — фанфары и «снимай». Нажми на клетку.</span></figcaption>
+  </figure>
+
+  <!-- 6 -->
+  <figure>
+    <div class="ph" id="fin"><div class="scr">
+      <div class="win">
+        <svg class="crown" viewBox="0 0 120 96"><defs><linearGradient id="gc" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff3b8"/><stop offset="1" stop-color="#ffb020"/></linearGradient></defs>
+          <path d="M10 80 L4 22 L34 46 L60 8 L86 46 L116 22 L110 80 Z" fill="url(#gc)" stroke="#e09a1a" stroke-width="3" stroke-linejoin="round"/>
+          <rect x="10" y="80" width="100" height="12" rx="4" fill="#ffb020"/><circle cx="60" cy="56" r="9" fill="#ff2e7e"/><circle cx="32" cy="62" r="6" fill="#3de0ff"/><circle cx="88" cy="62" r="6" fill="#3de0ff"/></svg>
+        <h2>Победа!</h2>
+        <p class="sub" style="font-size:15px">Кармен сняла всё — 6 из 6</p>
+        <div class="tally"><div><b>31</b><span>ход</span></div><div><b>64%</b><span>точность</span></div><div><b>14:20</b><span>минут</span></div></div>
+        <div class="wish">Победитель загадывает желание. Например: 10 минут Кармен полностью в твоей власти.</div>
+      </div>
+      <div class="tools"><button class="btn gh">Желание</button><button class="btn">Реванш</button></div>
+    </div></div>
+    <figcaption><b>6. Финал</b><span>Корона, фейерверк, итоги и желание для проигравшего.</span></figcaption>
+  </figure>
+</main>
+
+<script>
+{
+/* ---------- иконки одежды ---------- */
+const P={
+  tee:'<path d="M16 8 L7 13 L3 22 L11 25 L13 21 V42 H35 V21 L37 25 L45 22 L41 13 L32 8 Q24 15 16 8 Z"/>',
+  hoodie:'<path d="M16 9 Q24 1 32 9 L40 13 L45 39 L38 40 L35 25 V43 H13 V25 L10 40 L3 39 L8 13 Z"/><path d="M18 33 H30 V39 H18Z" fill="#0003"/><path d="M17 9 Q24 18 31 9" fill="none" stroke="#0004" stroke-width="2.5"/>',
+  pants:'<path d="M11 5 H37 L39 44 H28 L24 17 L20 44 H9 Z"/><path d="M11 10 H37" stroke="#0004" stroke-width="2.5"/>',
+  socks:'<path d="M15 4 H28 V25 L37 31 Q42 36 37 42 Q33 45 28 42 L17 35 Q13 32 14 28 Z"/><path d="M15 9 H28 M15 13.5 H28" stroke="#0004" stroke-width="2.5"/>',
+  boxers:'<path d="M7 11 H41 L43 37 H28 L24 26 L20 37 H5 Z"/><path d="M7 16.5 H41" stroke="#0004" stroke-width="2.5"/>',
+  panties:'<path d="M6 13 H42 Q39 24 30 30 L27 38 H21 L18 30 Q9 24 6 13 Z"/><path d="M6 13 Q24 21 42 13" fill="none" stroke="#0004" stroke-width="2.5"/>',
+  bra:'<path d="M5 24 Q8 13 17 14 Q23 15 24 24 Q25 15 31 14 Q40 13 43 24 Q43 32 33 32 Q26 32 24 27 Q22 32 15 32 Q5 32 5 24 Z"/><path d="M12 15 L14 5 M36 15 L34 5" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/>',
+  cap:'<path d="M7 31 Q7 14 24 14 Q39 14 40 29 L46 33 Q44 37 37 36 L9 36 Q7 35 7 31Z"/><circle cx="24" cy="12.5" r="2.5"/>',
+};
+const ico=k=>`<svg viewBox="0 0 48 48">${P[k]}</svg>`;
+const C={ // цвет, название (кого? что?), длина
+  hoodie:["#7b5cff","#b79bff","кофту","Кофта"], pants:["#2f7bff","#62c6ff","штаны","Штаны"], tee:["#ff8a3d","#ffc15e","футболку","Футболка"],
+  socks:["#16b981","#7ff0be","носки","Носки"], boxers:["#ff2e7e","#ff86b6","трусы","Трусы"], panties:["#ff2e7e","#ffa3cb","трусики","Трусики"],
+  bra:["#d92f86","#ff86a8","лифчик","Лифчик"], cap:["#e0a52a","#ffe08a","кепку","Кепка"], jeans:["#2f7bff","#62c6ff","джинсы","Джинсы"]};
+P.jeans=P.pants;
+const MEN=[["hoodie",1,1,4,0],["pants",7,0,3,1],["tee",2,4,3,1],["boxers",5,6,2,0],["socks",8,5,2,1],["cap",6,9,1,0]];
+const HER=[["hoodie",0,8,4,0],["jeans",5,2,3,0],["tee",9,4,3,1],["bra",2,2,2,1],["panties",5,5,2,0],["socks",7,8,1,0]];
+const L="АБВГДЕЖЗИК".split("");
+const vars=k=>`--i1:${C[k][0]};--i2:${C[k][1]}`;
+
+/* ---------- 1. арт морского боя ---------- */
+{
+  let g='<g class="flt2"><rect x="14" y="14" width="124" height="104" rx="14" fill="#0c1430" stroke="#3de0ff55"/>';
+  for(let i=1;i<6;i++) g+=`<path d="M${14+i*20.7} 14 V118 M14 ${14+i*17.3} H138" stroke="#3de0ff22"/>`;
+  g+=`<rect x="20" y="22" width="58" height="13" rx="4" fill="#ff8a3d"/><g transform="translate(40 21) scale(.32)" fill="#fff">${P.tee}</g>`;
+  g+=`<rect x="105" y="40" width="13" height="52" rx="4" fill="#d92f86"/><g transform="translate(104 58) scale(.32)" fill="#fff">${P.bra}</g>`;
+  g+=`<circle cx="70" cy="80" r="15" fill="none" stroke="#ff2e7e" stroke-width="3"/><path d="M70 60 V70 M70 90 V100 M50 80 H60 M80 80 H90" stroke="#ff2e7e" stroke-width="3" stroke-linecap="round"/><circle cx="70" cy="80" r="4" fill="#ff2e7e"/></g>`;
+  document.getElementById("art2").innerHTML=g;
+}
+
+/* ---------- 2. пол и уровни ---------- */
+{
+  const LV=[["Лёгкий","кепка, носки, кофта",33,["cap","socks","hoodie"]],
+            ["Средний","+ футболка и штаны — до белья",66,["cap","socks","hoodie","tee","pants"]],
+            ["Грязный","+ бельё — до полной наготы",100,["cap","socks","hoodie","tee","pants","bra","panties"]]];
+  const lv=document.getElementById("lv");
+  lv.innerHTML=LV.map((l,i)=>`<div class="lvl" data-i="${i}"><div class="h">${l[0]}<i>${l[1]}</i></div><div class="heat"><span style="width:${l[2]}%"></span></div><div class="ics">${l[3].map((k,j)=>`<span class="ic" style="animation-delay:${j*.06}s">${ico(k)}</span>`).join("")}</div></div>`).join("");
+  let cur=2; const pick=i=>{cur=i;lv.querySelectorAll(".lvl").forEach((e,j)=>e.classList.toggle("on",j===i));};
+  pick(2);
+  const sx=[...document.querySelectorAll("#s2 .sx")];
+  sx.forEach(e=>e.onclick=()=>sx.forEach(x=>x.classList.toggle("on",x===e)));
+  lv.querySelectorAll(".lvl").forEach(e=>e.onclick=()=>{pick(+e.dataset.i);clearInterval(auto)});
+  const auto=setInterval(()=>pick((cur+1)%3),2600);
+}
+
+/* ---------- 3. лобби ---------- */
+{
+  const lb=document.getElementById("lobby");
+  const cyc=()=>{lb.classList.remove("joined");setTimeout(()=>lb.classList.add("joined"),2600)};
+  cyc(); setInterval(cyc,7000);
+}
+
+/* ---------- поле ---------- */
+function board(el,items,o={}){
+  let h='<div class="bg"></div><div class="water"></div>';
+  L.forEach((t,i)=>h+=`<div class="lt" style="grid-column:${i+1}">${t}</div>`);
+  for(let y=0;y<10;y++) h+=`<div class="nm" style="grid-row:${y+2}">${y+1}</div>`;
+  for(let y=0;y<10;y++)for(let x=0;x<10;x++) h+=`<div class="cl" data-x="${x}" data-y="${y}" style="grid-column:${x+1};grid-row:${y+2}"><i class="mk"></i></div>`;
+  el.innerHTML=h;
+  (items||[]).forEach((it,i)=>place(el,it,o.anim?i*.12:null));
+}
+function place(el,[k,x,y,n,v],delay){
+  const d=document.createElement("div");
+  d.className="it"+(delay!=null?" drop":""); d.dataset.k=k;
+  d.style.cssText=`${vars(k)};--dl:${(Math.random()*3).toFixed(2)}s;grid-column:${x+1}/span ${v?1:n};grid-row:${y+2}/span ${v?n:1};${delay!=null?`animation-delay:${delay}s`:""}`;
+  d.innerHTML=ico(k); el.appendChild(d); return d;
+}
+const cell=(el,x,y)=>el.querySelector(`.cl[data-x="${x}"][data-y="${y}"]`);
+
+/* ---------- 4. расстановка ---------- */
+{
+  const el=document.getElementById("place");
+  const shelf=document.getElementById("shelf");
+  shelf.innerHTML=MEN.map(([k,,,n])=>`<span class="p" style="${vars(k)}"><i>${ico(k)}</i>${C[k][3]}<em>${n}</em></span>`).join("");
+  const draw=()=>{board(el,MEN.filter(m=>m[0]!=="socks"),{anim:true});};
+  draw();
+  // «перетаскиваем» носки: подсветка клеток, затем падение
+  const drag=()=>{
+    el.querySelectorAll('.it[data-k="socks"]').forEach(e=>e.remove());
+    const t=[[8,5],[8,6]].map(([x,y])=>cell(el,x,y));
+    setTimeout(()=>t.forEach(c=>c.classList.add("tg")),300);
+    setTimeout(()=>{t.forEach(c=>c.classList.remove("tg"));place(el,["socks",8,5,2,1],0)},1300);
+  };
+  setTimeout(drag,1200); setInterval(drag,4500);
+  document.getElementById("shuffle").onclick=()=>{draw();setTimeout(drag,700)};
+}
+
+/* ---------- 5. бой ---------- */
+{
+  const foe=document.getElementById("foe"), mine=document.getElementById("mine"), ph=document.getElementById("battle");
+  const turn=document.getElementById("turn"), turnT=document.getElementById("turnT");
+  let audio=null, sound=true;
+  const snd=document.getElementById("snd");
+  snd.onclick=()=>{sound=!sound;document.getElementById("sndw").style.opacity=sound?1:.15};
+  function fanfare(){
+    if(!audio||!sound) return;
+    const t=audio.currentTime;
+    [[523.25,0],[659.25,.12],[783.99,.24],[1046.5,.36],[783.99,.56],[1046.5,.68]].forEach(([f,s],i)=>{
+      const o=audio.createOscillator(),g=audio.createGain();
+      o.type=i<4?"triangle":"square"; o.frequency.value=f;
+      g.gain.setValueAtTime(0,t+s); g.gain.linearRampToValueAtTime(i<4?.18:.08,t+s+.02); g.gain.exponentialRampToValueAtTime(.001,t+s+(i>3?.5:.22));
+      o.connect(g).connect(audio.destination); o.start(t+s); o.stop(t+s+.6);
+    });
+  }
+  function blip(f){ if(!audio||!sound) return; const t=audio.currentTime,o=audio.createOscillator(),g=audio.createGain();
+    o.frequency.setValueAtTime(f,t); o.frequency.exponentialRampToValueAtTime(f/3,t+.2); g.gain.setValueAtTime(.15,t); g.gain.exponentialRampToValueAtTime(.001,t+.25);
+    o.connect(g).connect(audio.destination); o.start(t); o.stop(t+.3); }
+
+  const sc=(id,set)=>document.getElementById(id).innerHTML=set.map(([k])=>`<span class="s" data-k="${k}">${ico(k)}</span>`).join("");
+  let left, shots, busy=false, myHits;
+  const myShots=[[1,1,1],[4,3,0],[2,1,1],[0,9,0],[7,1,1],[6,6,1],[9,9,0]];
+  function reset(){
+    board(foe,[]); board(mine,MEN); sc("herScore",HER); sc("myScore",MEN);
+    left=HER.map(([k,x,y,n,v])=>({k,x,y,n,v,cells:Array.from({length:n},(_,i)=>v?`${x},${y+i}`:`${x+i},${y}`),hit:0}));
+    shots=new Set(); myHits=0; busy=false; setTurn(true);
+    foe.querySelectorAll(".cl").forEach(c=>c.onclick=()=>{ if(!audio){try{audio=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}} user=Date.now(); fire(+c.dataset.x,+c.dataset.y); });
+  }
+  function setTurn(me){ turn.classList.toggle("her",!me); turnT.textContent=me?"Твой ход":"Ходит Кармен…"; }
+  function boomAt(el,c){ const b=document.createElement("div"); b.className="boom"; b.style.left=c.offsetLeft+"px"; b.style.top=c.offsetTop+"px"; el.appendChild(b); setTimeout(()=>b.remove(),600); }
+  function fire(x,y){
+    if(busy||shots.has(x+","+y)) return;
+    shots.add(x+","+y);
+    const c=cell(foe,x,y), s=left.find(s=>s.cells.includes(x+","+y));
+    if(!s){ c.classList.add("miss"); blip(300); busy=true; setTurn(false); setTimeout(herShot,900); return; }
+    c.classList.add("hit"); boomAt(foe,c); blip(700); s.hit++;
+    if(s.hit===s.n){ busy=true;
+      setTimeout(()=>{ s.cells.forEach(p=>cell(foe,...p.split(",").map(Number)).classList.remove("hit"));
+        const d=place(foe,[s.k,s.x,s.y,s.n,s.v]); d.classList.add("sunk");
+        document.querySelector(`#herScore .s[data-k="${s.k}"]`).classList.add("off");
+        strip(s.k); },350);
+    }
+  }
+  function herShot(){
+    const sh=myShots[myHits++%myShots.length], c=cell(mine,sh[0],sh[1]);
+    if(c && !c.classList.contains("hit")&&!c.classList.contains("miss")) c.classList.add(sh[2]?"hit":"miss");
+    setTimeout(()=>{busy=false;setTurn(true)},700);
+  }
+  function strip(k){
+    const st=document.getElementById("strip"), big=document.getElementById("stripBig");
+    big.style.cssText=vars(k); big.innerHTML=ico(k);
+    document.getElementById("stripWhat").textContent=C[k][2];
+    const rest=left.filter(s=>s.hit<s.n).length;
+    document.getElementById("stripLeft").textContent=rest?`Осталось вещей: ${rest}`:"Это была последняя вещь";
+    st.classList.add("on"); fanfare();
+    const cols=["#ff2e7e","#ffd166","#3de0ff","#ff8a3d","#fff","#b79bff"];
+    for(let i=0;i<36;i++){ const p=document.createElement("i"); p.className="cf";
+      const a=Math.random()*Math.PI*2, r=90+Math.random()*150;
+      p.style.cssText=`background:${cols[i%cols.length]};--x:${Math.cos(a)*r}px;--y:${Math.sin(a)*r+60}px;--r:${Math.random()*720}deg;animation-delay:${Math.random()*.15}s`;
+      ph.appendChild(p); setTimeout(()=>p.remove(),1900); }
+    setTimeout(()=>{st.classList.remove("on");busy=false;setTurn(true);if(!rest)setTimeout(reset,800)},2300);
+  }
+  // автодемо, пока никто не нажимает
+  const DEMO=[[3,5],[9,5],[1,0],[9,4],[9,6],[6,7],[7,8],[4,4],[2,2],[2,3]];
+  let di=0, user=0;
+  reset();
+  setInterval(()=>{
+    if(busy||Date.now()-user<8000) return;
+    if(di>=DEMO.length){ di=0; reset(); return; }
+    const [x,y]=DEMO[di++]; fire(x,y);
+  },1300);
+  // часы хода
+  let sec=12*60+48; setInterval(()=>{sec=sec>0?sec-1:15*60; document.getElementById("clock").textContent=`${Math.floor(sec/60)}:${String(sec%60).padStart(2,"0")}`},1000);
+}
+
+/* ---------- 6. фейерверк ---------- */
+{
+  const fin=document.getElementById("fin");
+  const cols=["#ffd166","#ff2e7e","#3de0ff","#fff","#ff8a3d"];
+  const burst=()=>{ const cx=40+Math.random()*220, cy=80+Math.random()*160, col=cols[Math.floor(Math.random()*cols.length)];
+    for(let i=0;i<22;i++){ const p=document.createElement("i"); p.className="fw"; const a=i/22*Math.PI*2, r=50+Math.random()*30;
+      p.style.cssText=`left:${cx}px;top:${cy}px;background:${col};box-shadow:0 0 6px ${col};--x:${Math.cos(a)*r}px;--y:${Math.sin(a)*r}px`;
+      fin.appendChild(p); setTimeout(()=>p.remove(),1400); } };
+  burst(); setInterval(burst,900);
+}
+}
+</script>
+</body>
+</html>

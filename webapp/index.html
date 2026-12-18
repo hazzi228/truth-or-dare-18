@@ -197,6 +197,23 @@
   @keyframes kGrow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
   @keyframes kCap{from{opacity:0;transform:translateY(8px)}}
   @media (prefers-reduced-motion:reduce){.stage *{animation-duration:.01s!important;animation-iteration-count:1!important}}
+
+  /* ---- Выбор игры ---- */
+  @property --ma{syntax:'<angle>';inherits:false;initial-value:0deg}
+  .modes{display:flex;flex-direction:column;gap:14px;flex:1}
+  .mode{position:relative;border-radius:24px;padding:2px;flex:1;min-height:190px;cursor:pointer;display:flex;border:0;text-align:left;color:var(--text);font:inherit;
+    background:conic-gradient(from var(--ma),var(--c1),var(--c2),var(--c3),var(--c1));animation:mspin 4s linear infinite}
+  @keyframes mspin{to{--ma:360deg}}
+  .mode .in{flex:1;width:100%;border-radius:22px;background:linear-gradient(160deg,#2a1027,#160a17);padding:18px;display:flex;flex-direction:column;justify-content:flex-end;gap:6px;position:relative;overflow:hidden}
+  .mode h3{margin:0;font-size:22px;line-height:1.15}
+  .mode p{margin:0;font-size:14px;color:var(--muted)}
+  .mode svg.art{position:absolute;top:12px;right:10px;width:150px;height:130px}
+  .mode .new{position:absolute;top:14px;left:14px;font-weight:800;font-size:11px;padding:4px 9px;border-radius:99px;color:#160a17;
+    background:linear-gradient(90deg,#3de0ff,#9ff3ff,#3de0ff);background-size:200% 100%;animation:mshine 2s linear infinite}
+  @keyframes mshine{to{background-position:200% 0}}
+  .flt{animation:flt 3.4s ease-in-out infinite}.flt2{animation:flt 3.4s ease-in-out -1.7s infinite}
+  @keyframes flt{50%{transform:translateY(-8px) rotate(-3deg)}}
+  .other-game{align-self:flex-start;background:none;border:0;color:var(--muted);font:inherit;font-size:14px;font-weight:700;padding:0;cursor:pointer}
 </style>
 </head>
 <body>
@@ -237,8 +254,29 @@
     <button class="btn ghost" id="btn-minor">Мне нет 18</button>
   </section>
 
+  <!-- 1b. Выбор игры -->
+  <section class="screen" id="s-mode">
+    <p style="margin:4px 0 0;color:var(--muted)" id="mode-hi">Привет!</p>
+    <h1 style="text-align:left;margin:0">Во что<br>играем?</h1>
+    <div class="modes">
+      <button class="mode" id="m-tod" style="--c1:#7b5cff;--c2:#ff2e7e;--c3:#ffb3d0"><div class="in">
+        <svg class="art" viewBox="0 0 150 130">
+          <g class="flt"><rect x="20" y="18" width="62" height="86" rx="12" fill="#7b5cff" transform="rotate(-12 51 61)"/><text x="40" y="76" font-weight="800" font-size="40" fill="#fff" transform="rotate(-12 51 61)">?</text></g>
+          <g class="flt2"><rect x="70" y="14" width="62" height="86" rx="12" fill="#ff2e7e" transform="rotate(10 101 57)"/><text x="94" y="72" font-weight="800" font-size="40" fill="#fff" transform="rotate(10 101 57)">!</text></g>
+        </svg>
+        <h3>Правда<br>или действие</h3><p>326 заданий, 4 уровня жара · на одном телефоне</p>
+      </div></button>
+      <button class="mode" id="m-sea" style="--c1:#3de0ff;--c2:#ff2e7e;--c3:#ffd166;animation-duration:3s"><div class="in">
+        <span class="new">Новое</span>
+        <svg class="art" viewBox="0 0 150 130"><g class="flt2"><rect x="14" y="14" width="124" height="104" rx="14" fill="#0c1430" stroke="#3de0ff55"/><path d="M34.7 14V118M55.4 14V118M76.1 14V118M96.8 14V118M117.5 14V118M14 31.3H138M14 48.6H138M14 65.9H138M14 83.2H138M14 100.5H138" stroke="#3de0ff22"/><rect x="20" y="22" width="58" height="13" rx="4" fill="#ff8a3d"/><rect x="105" y="40" width="13" height="52" rx="4" fill="#d92f86"/><circle cx="70" cy="80" r="15" fill="none" stroke="#ff2e7e" stroke-width="3"/><path d="M70 60V70M70 90V100M50 80H60M80 80H90" stroke="#ff2e7e" stroke-width="3" stroke-linecap="round"/><circle cx="70" cy="80" r="4" fill="#ff2e7e"/></g></svg>
+        <h3>Морской бой<br>18+</h3><p>Онлайн на двоих: попал — снимай</p>
+      </div></button>
+    </div>
+  </section>
+
   <!-- 2. Setup -->
   <section class="screen" id="s-setup">
+    <button class="other-game" id="btn-other">← Другая игра</button>
     <h2>Кто играет?</h2>
     <div class="row nm">
       <input type="text" id="name1" maxlength="20" placeholder="Имя первого игрока" autocomplete="off">
@@ -799,13 +837,24 @@ function show(id){
   document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));
   $(id).classList.add("active");
   $("hud").classList.toggle("on", id==="s-choose"||id==="s-task");
-  if (tg?.BackButton){ (id==="s-age"||id==="s-blocked"||id==="s-setup") ? tg.BackButton.hide() : tg.BackButton.show(); }
+  if (tg?.BackButton){ (id==="s-age"||id==="s-blocked"||id==="s-mode") ? tg.BackButton.hide() : tg.BackButton.show(); }
   window.scrollTo(0,0);
 }
 function toast(msg){ const t=$("toast"); t.textContent=msg; t.classList.add("show"); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove("show"),1600); }
 
 /* ---------- Age gate ---------- */
-$("btn-adult").onclick = () => { store.set("adult", true); haptic(); show("s-setup"); };
+$("btn-adult").onclick = () => { store.set("adult", true); haptic(); goMenu(); };
+/* ---------- Выбор игры ---------- */
+const seaRoom=(()=>{ const q=new URLSearchParams(location.search).get("room"); const sp=tg?.initDataUnsafe?.start_param||"";
+  const c=q || (sp.startsWith("sea_")?sp.slice(4):""); return (c||"").toUpperCase().replace(/[^A-Z0-9]/g,"").slice(0,4); })();
+function goMenu(){
+  if(seaRoom) return location.replace("sea.html?room="+seaRoom);
+  const n=tg?.initDataUnsafe?.user?.first_name; $("mode-hi").textContent=n?`${n}, привет`:"Привет!";
+  show("s-mode");
+}
+$("m-tod").onclick=()=>{ haptic(); show("s-setup"); };
+$("m-sea").onclick=()=>{ haptic(); location.href="sea.html"; };
+$("btn-other").onclick=()=>show("s-mode");
 $("btn-minor").onclick = () => show("s-blocked");
 
 /* ---------- Setup ---------- */
@@ -1129,7 +1178,8 @@ if(tg?.BackButton) tg.BackButton.onClick(()=>{
   if(GP.id) return closeGame();
   const active=document.querySelector(".screen.active").id;
   stopTimer();
-  if(active==="s-task") show("s-choose");
+  if(active==="s-setup") show("s-mode");
+  else if(active==="s-task") show("s-choose");
   else if(active==="s-final") show("s-setup");
   else if(active==="s-choose") $("btn-finish").click();
 });
@@ -1407,7 +1457,7 @@ $("name1").value=saved[0]||""; $("name2").value=saved[1]||"";
 S.minutes=store.get("minutes",20); renderDur();
 GENDERS=store.get("genders",["",""]); renderSex();
 syncNames(); renderLevels();
-if(store.get("adult",false)) show("s-setup");
+if(store.get("adult",false)) goMenu();
 </script>
 </body>
 </html>

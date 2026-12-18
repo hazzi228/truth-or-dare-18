@@ -1,0 +1,26 @@
+[Unit]
+Description=Sea battle 18+ rooms (WebSocket)
+After=network.target
+
+[Service]
+User=sea-battle
+Group=sea-battle
+WorkingDirectory=/opt/sea-battle
+Environment=PORT=8110
+ExecStart=/opt/sea-battle/venv/bin/python sea_server.py
+Restart=always
+RestartSec=3
+# Жёсткие лимиты: игра не может отнять ресурсы у ботов
+MemoryMax=80M
+MemoryHigh=60M
+CPUQuota=20%
+Nice=10
+TasksMax=32
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+ReadWritePaths=/opt/sea-battle
+
+[Install]
+WantedBy=multi-user.target
