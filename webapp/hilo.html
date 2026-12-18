@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#140a14">
+<title>Больше — меньше 18+</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Manrope:wght@500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="kit.css">
+<style>
+.pp{border-radius:18px;padding:10px 12px;background:#ffffff0b;border:2px solid transparent;transition:.35s}
+.pp.on{border-color:var(--pc);background:color-mix(in srgb,var(--pc) 14%,transparent);box-shadow:0 0 30px -10px var(--pc)}
+.pp .h{display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:15px;margin-bottom:8px}
+.pp .h small{color:var(--mut);font-size:12px}
+.streak{display:flex;gap:4px}
+.streak i{width:10px;height:10px;border-radius:50%;background:#ffffff1c;transition:.3s}
+.streak i.on{background:var(--gold);box-shadow:0 0 10px var(--gold)}
+.cl{display:flex;gap:5px;flex-wrap:wrap}
+.cl span{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:linear-gradient(135deg,var(--i1),var(--i2));transition:.4s}
+.cl span svg{width:20px;fill:#fff}
+.cl span.off{background:#ffffff0d;opacity:.35;filter:grayscale(1)}
+.cl span.next{box-shadow:0 0 0 2px var(--gold)}
+.turnline{text-align:center;font:800 18px var(--H);min-height:26px}
+.turnline span{background:linear-gradient(90deg,var(--pc),#fff);-webkit-background-clip:text;background-clip:text;color:transparent}
+/* карты */
+.table{position:relative;height:230px;display:flex;align-items:center;justify-content:center;gap:22px;perspective:900px}
+.deck{position:relative;width:96px;height:136px}
+.deck .bk{position:absolute;inset:0;border-radius:12px;background:repeating-linear-gradient(45deg,#ff2e7e 0 6px,#c21b62 6px 12px);box-shadow:inset 0 0 0 4px #fff,0 6px 16px #0008}
+.deck .bk:nth-child(2){transform:translate(3px,-3px)}.deck .bk:nth-child(3){transform:translate(6px,-6px)}
+.deck b{position:absolute;bottom:-26px;left:0;right:0;text-align:center;font-size:12px;color:var(--mut)}
+.card{width:140px;height:200px;border-radius:16px;background:linear-gradient(160deg,#fff,#ffeef5);color:#1d0b1c;position:relative;box-shadow:0 14px 40px -10px #000c,0 0 40px -14px var(--pink);
+  display:grid;place-items:center;transform-style:preserve-3d}
+.card.red{color:#e0144f}
+.card .cr{position:absolute;font:800 22px/1 var(--H);text-align:center}
+.card .cr small{display:block;font-size:18px}
+.card .cr.tl{top:10px;left:11px}.card .cr.br{bottom:10px;right:11px;transform:rotate(180deg)}
+.card .mid{font-size:64px;line-height:1}
+.card.flip{animation:flip .55s cubic-bezier(.3,1.3,.5,1)}
+@keyframes flip{from{transform:rotateY(95deg) translateX(-60px) scale(.8);opacity:.3}}
+.card.good{box-shadow:0 0 0 4px var(--ok),0 0 50px -6px var(--ok)}
+.card.bad{box-shadow:0 0 0 4px var(--bad),0 0 50px -6px var(--bad);animation:shake .45s}
+@keyframes shake{20%{transform:translateX(-8px)}40%{transform:translateX(8px)}60%{transform:translateX(-5px)}80%{transform:translateX(3px)}}
+.res{text-align:center;font-weight:800;min-height:22px;color:var(--mut)}
+.res.g{color:var(--ok)}.res.b{color:#ff7b9c}
+.guess{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.guess .btn{font-size:18px;padding:18px 10px}
+.guess .btn.lo{background:linear-gradient(90deg,#2f5bd8,#6a4ad8,#2f5bd8);background-size:200% 100%}
+.hint{font-size:12px;color:var(--mut);text-align:center}
+</style>
+</head>
+<body>
+<div id="app">
+  <section class="scr on" id="s-start">
+    <button class="back" onclick="location.href='index.html?menu=1'">← Другая игра</button>
+    <h2 class="ttl">Больше —<br>меньше</h2>
+    <p class="sub">Стрип-игра на картах: угадай, следующая карта старше или младше.</p>
+    <div class="pl"><input class="in" id="n1" maxlength="20" placeholder="Имя первого игрока"><div class="sx2"><button data-g="m">♂</button><button data-g="f">♀</button></div></div>
+    <div class="pl"><input class="in" id="n2" maxlength="20" placeholder="Имя второго игрока"><div class="sx2"><button data-g="m">♂</button><button data-g="f">♀</button></div></div>
+    <h2 class="ttl s">Насколько раздеваемся?</h2>
+    <div class="lv" id="lv"></div>
+    <div class="rules"><b>Правила</b><ul>
+      <li>Ходите по очереди: «Больше» или «Меньше». Равно — засчитывается в твою пользу.</li>
+      <li>Не угадал(а) — снимаешь вещь. Порядок: от верхней одежды к белью.</li>
+      <li>Угадал(а) 3 раза подряд — вещь снимает партнёр.</li>
+      <li>Кто первым остался без одежды — проиграл. Победитель загадывает желание.</li>
+    </ul></div>
+    <div class="spacer"></div>
+    <button class="btn" id="go">Раздать карты</button>
+  </section>
+
+  <section class="scr" id="s-game" style="gap:10px">
+    <div class="row2"><div class="turnline" id="turnline" style="flex:1;text-align:left"></div><button class="snd" id="snd" aria-label="Звук"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z" fill="#fff" stroke="none"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg></button></div>
+    <div class="pp" id="pp0"></div>
+    <div class="table"><div class="deck"><div class="bk"></div><div class="bk"></div><div class="bk"></div><b id="left"></b></div><div id="cardBox"></div></div>
+    <div class="res" id="res"></div>
+    <div class="pp" id="pp1"></div>
+    <div class="spacer"></div>
+    <div class="guess"><button class="btn" id="hi">⬆ Больше</button><button class="btn lo" id="lo">⬇ Меньше</button></div>
+    <div class="hint" id="odds"></div>
+  </section>
+
+  <section class="scr" id="s-fin">
+    <div class="win">
+      <svg class="crown" viewBox="0 0 120 96"><defs><linearGradient id="gc" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff3b8"/><stop offset="1" stop-color="#ffb020"/></linearGradient></defs>
+        <path d="M10 80 L4 22 L34 46 L60 8 L86 46 L116 22 L110 80 Z" fill="url(#gc)" stroke="#e09a1a" stroke-width="3" stroke-linejoin="round"/>
+        <rect x="10" y="80" width="100" height="12" rx="4" fill="#ffb020"/><circle cx="60" cy="56" r="9" fill="#ff2e7e"/><circle cx="32" cy="62" r="6" fill="#3de0ff"/><circle cx="88" cy="62" r="6" fill="#3de0ff"/></svg>
+      <h2 id="finT"></h2>
+      <p class="sub" style="font-size:15px" id="finS"></p>
+      <div class="wish" id="wish"></div>
+    </div>
+    <div class="tools"><button class="btn gh" onclick="location.href='index.html?menu=1'">В меню</button><button class="btn" id="again">Реванш</button></div>
+  </section>
+</div>
+
+<div class="strip" id="strip"><div class="rays"></div><div class="cd">
+  <div class="big" id="sBig"></div>
+  <div class="who" id="sWho"></div>
+  <div class="what" id="sWhat"></div>
+  <div class="left" id="sLeft"></div>
+  <div class="tap">нажми, чтобы продолжить</div>
+</div></div>
+<div class="toast" id="toast"></div>
+
+<script src="kit.js"></script>
+<script>
+const PC=["#6fc3ff","#ff6fa8"];
+const RN={11:"J",12:"Q",13:"K",14:"A"}, SU=["♠","♥","♦","♣"];
+const LV=[["Лёгкий","кепка, носки, кофта…"],["Средний","до белья"],["Грязный","до полной наготы"]];
+let level=store.get("hiloLevel",3);
+function drawLv(){ $("lv").innerHTML=LV.map(([a,b],i)=>`<div class="lvl${level===i+1?" on":""}" data-l="${i+1}"><div class="h">${a}<i>${b}</i></div></div>`).join("");
+  $("lv").querySelectorAll(".lvl").forEach(e=>e.onclick=()=>{ level=+e.dataset.l; store.set("hiloLevel",level); haptic(); drawLv(); }); }
+drawLv();
+const getPlayers=initPlayers();
+soundBtn($("snd"));
+
+let PL=[], deck=[], cur=null, turn=0, busy=false, moves=0;
+function newDeck(){ deck=shuffle(SU.flatMap((s,si)=>Array.from({length:13},(_,i)=>({r:i+2,s,red:si===1||si===2})))); }
+function cardHtml(c,cls=""){ const r=RN[c.r]||c.r;
+  return `<div class="card ${c.red?"red":""} ${cls}"><div class="cr tl">${r}<small>${c.s}</small></div><div class="mid">${c.s}</div><div class="cr br">${r}<small>${c.s}</small></div></div>`; }
+function drawPlayers(){
+  PL.forEach((p,i)=>{ const nx=p.kit.find(k=>!p.off.includes(k));
+    const el=$("pp"+i); el.style.setProperty("--pc",PC[i]); el.classList.toggle("on",i===turn);
+    el.innerHTML=`<div class="h"><span>${p.name} <small>· ${p.kit.length-p.off.length} из ${p.kit.length}</small></span><span class="streak">${[0,1,2].map(j=>`<i class="${j<p.streak?"on":""}"></i>`).join("")}</span></div>
+      <div class="cl">${p.kit.map(k=>`<span class="${p.off.includes(k)?"off":k===nx?"next":""}" style="${vars(k)}" title="${C[k][3]}">${ico(k)}</span>`).join("")}</div>`; });
+  const p=PL[turn]; $("turnline").style.setProperty("--pc",PC[turn]); $("turnline").innerHTML=`Ход: <span>${p.name}</span>`;
+  $("left").textContent=`в колоде ${deck.length}`;
+  // подсказка: сколько карт старше и младше среди оставшихся
+  const hi=deck.filter(c=>c.r>=cur.r).length, lo=deck.filter(c=>c.r<=cur.r).length;
+  $("odds").textContent=deck.length?`Шанс: больше — ${Math.round(hi/deck.length*100)}%, меньше — ${Math.round(lo/deck.length*100)}%`:"";
+}
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+async function guess(up){
+  if(busy) return; busy=true; unlock(); haptic("light"); moves++;
+  if(!deck.length){ newDeck(); toast("Колода перемешана"); }
+  const nx=deck.pop(), me=PL[turn], other=PL[1-turn];
+  const ok = up ? nx.r>=cur.r : nx.r<=cur.r, eq=nx.r===cur.r;
+  $("cardBox").innerHTML=cardHtml(nx,"flip"); sfx.flip(); cur=nx;
+  await wait(560);
+  const card=$("cardBox").firstChild;
+  if(ok){
+    card.classList.add("good"); me.streak++; sfx.good(); haptic("medium");
+    $("res").className="res g"; $("res").textContent=eq?"Равно — повезло!":gf(`${me.name} угадал(а)!`,me.g)+(me.streak<3?` Серия ${me.streak} из 3`:"");
+    if(me.streak>=3){ me.streak=0; drawPlayers(); await wait(500); await strip(other,`Серия из трёх у ${decline(me.name,"р",me.g==="f")}!`,false); if(over()) return; }
+  } else {
+    card.classList.add("bad"); me.streak=0; sfx.bad(); notify("error");
+    $("res").className="res b"; $("res").textContent=`Мимо! ${me.name} ${me.g==="f"?"ошиблась":"ошибся"}`;
+    drawPlayers(); await wait(500); await strip(me,"Не угадал(а) — снимай",true); if(over()) return;
+  }
+  turn=1-turn; drawPlayers(); busy=false;
+}
+function strip(p,why,sad){
+  return new Promise(res=>{
+    const k=p.kit.find(x=>!p.off.includes(x)); p.off.push(k);
+    const s=$("strip"); s.classList.toggle("sad",sad);
+    $("sBig").style.cssText=vars(k); $("sBig").innerHTML=ico(k);
+    $("sWho").textContent=`${gf(why,p.g)} · ${p.name} снимает`; $("sWhat").textContent=C[k][2];
+    const left=p.kit.length-p.off.length; $("sLeft").textContent=left?`Осталось вещей: ${left}`:(level===3?"Это была последняя вещь 🔥":"Это была последняя вещь");
+    s.classList.add("on"); sad?sfx.sad():sfx.fanfare(); notify(sad?"warning":"success"); confetti(sad?["#ff2e7e","#ff86b6","#b79bff","#fff"]:null);
+    let done=false; const close=()=>{ if(done) return; done=true; s.classList.remove("on"); drawPlayers(); setTimeout(res,300); };
+    s.onclick=close; setTimeout(close,3400);
+  });
+}
+let fwT=0;
+function over(){
+  const l=PL.findIndex(p=>p.off.length>=p.kit.length); if(l<0) return false;
+  const W=PL[1-l], Lz=PL[l];
+  document.querySelectorAll(".scr").forEach(s=>s.classList.toggle("on",s.id==="s-fin"));
+  $("finT").textContent=`${W.name} ${gf("победил(а)",W.g)}!`;
+  $("finS").textContent=`${Lz.name} ${gf("остался(ась)",Lz.g)} без одежды · ${moves} ${moves%10===1&&moves%100!==11?"ход":[2,3,4].includes(moves%10)&&![12,13,14].includes(moves%100)?"хода":"ходов"}`;
+  wishBox($("wish"),W,Lz); sfx.win(); notify("success");
+  burst(); clearInterval(fwT); fwT=setInterval(burst,900); setTimeout(()=>clearInterval(fwT),10000);
+  return true;
+}
+function start(){
+  PL.forEach(p=>{ p.kit=clothes(p.g,level); p.off=[]; p.streak=0; });
+  newDeck(); cur=deck.pop(); turn=Math.random()<.5?0:1; busy=false; moves=0;
+  document.querySelectorAll(".scr").forEach(s=>s.classList.toggle("on",s.id==="s-game"));
+  $("cardBox").innerHTML=cardHtml(cur,"flip"); $("res").className="res"; $("res").textContent="Следующая карта будет больше или меньше?";
+  drawPlayers(); toast(`Первым угадывает ${PL[turn].name}`);
+}
+$("hi").onclick=()=>guess(true);
+$("lo").onclick=()=>guess(false);
+$("go").onclick=()=>{ const p=getPlayers(); if(!p) return; PL=p; start(); };
+$("again").onclick=()=>{ clearInterval(fwT); start(); };
+</script>
+</body>
+</html>

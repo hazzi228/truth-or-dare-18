@@ -1,6 +1,6 @@
 // Офлайн-режим: сначала сеть (чтобы всегда была свежая версия), без сети — из кэша.
-const CACHE = "tod18-v14";
-const FILES = ["./", "./index.html", "./sea.html", "./manifest.json", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png"];
+const CACHE = "tod18-v15";
+const FILES = ["./", "./index.html", "./sea.html", "./walk.html", "./hilo.html", "./kit.js", "./kit.css", "./manifest.json", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png"];
 
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
