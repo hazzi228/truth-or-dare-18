@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#140a14">
+<title>Скретч-карты 18+</title>
+<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="apple-touch-icon.png">
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Manrope:wght@500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="kit.css">
+<style>
+.who{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.round{display:flex;justify-content:space-between;align-items:center;font:800 15px var(--H)}
+.round span{font:800 12px Manrope;color:var(--mut)}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.sc{position:relative;aspect-ratio:1/1;border-radius:20px;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;
+  background:linear-gradient(150deg,var(--k1),var(--k2));box-shadow:inset 0 0 0 1px #ffffff2a,0 10px 24px -12px var(--k1)}
+.sc .face{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;padding:10px}
+.sc .face i{font-style:normal;font-size:44px;line-height:1}
+.sc .face b{font:800 14px var(--H)}
+.sc canvas{position:absolute;inset:0;width:100%;height:100%;transition:opacity .5s}
+.sc.open canvas{opacity:0;pointer-events:none}
+.sc.open{animation:openp .6s cubic-bezier(.3,1.6,.5,1)}
+@keyframes openp{40%{transform:scale(1.06)}}
+.sc.used{filter:saturate(.35) brightness(.7)}
+.sc.used::after{content:"✓";position:absolute;top:8px;right:12px;font:800 18px var(--H);color:#fff}
+.sc.mine{box-shadow:inset 0 0 0 1px #ffffff2a,0 0 0 2px var(--pc)}
+.t-task{--k1:#7b5cff;--k2:#c45cff}.t-hot{--k1:#d92f7a;--k2:#ff6a9a}.t-x{--k1:#c2361a;--k2:#ff7a2b}
+.t-strip{--k1:#0f8a6a;--k2:#2ecc8f}.t-pose{--k1:#2f5bd8;--k2:#62c6ff}.t-jack{--k1:#b88a12;--k2:#ffd166;color:#2a1600}
+.hint{font-size:13px;color:var(--mut);text-align:center;min-height:19px}
+.rb{position:fixed;left:50%;top:40%;z-index:45;transform:translate(-50%,-50%) scale(.6);opacity:0;pointer-events:none;text-align:center;padding:20px 30px;border-radius:26px;
+  background:linear-gradient(135deg,var(--pink),var(--orange));box-shadow:0 20px 60px #000b;transition:opacity .25s,transform .35s cubic-bezier(.3,1.6,.5,1)}
+.rb.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
+.rb b{display:block;font:800 28px var(--H)}.rb span{font-weight:800;font-size:14px}
+</style>
+</head>
+<body>
+<div id="app">
+  <section class="scr on" id="s-start">
+    <button class="back" onclick="location.href='index.html?menu=1'">← Другая игра</button>
+    <h2 class="ttl">Скретч-<br>карты</h2>
+    <p class="sub">Сотри пальцем серебряный слой — под ним сюрприз. Три раунда, каждый горячее предыдущего.</p>
+    <div id="setupP"></div>
+    <div class="rules"><b>Как играть</b><ul>
+      <li>Стираете карты по очереди. Что под слоем — то и выполняешь.</li>
+      <li>Выполнил(а) — +1 очко, 💎 джекпот — +3. Пропуск — 0.</li>
+      <li>Раунд 1 — флирт, 2 — жарко, 3 — без тормозов.</li>
+      <li>У кого больше очков после 3 раундов — тот загадывает желание.</li>
+    </ul></div>
+    <div class="spacer"></div>
+    <button class="btn" id="go">Начать</button>
+  </section>
+
+  <section class="scr" id="s-game">
+    <div class="row2"><div class="who" id="who" style="flex:1"></div><span id="sndBox"></span></div>
+    <div class="round"><div id="rTitle"></div><span id="rLeft"></span></div>
+    <div class="grid" id="grid"></div>
+    <p class="hint" id="hint"></p>
+  </section>
+
+  <section class="scr" id="s-fin">
+    <div class="win"><div id="crownBox"></div><h2 id="finT"></h2><p class="sub" style="font-size:15px" id="finS"></p><div class="wish" id="wish"></div></div>
+    <div class="tools"><button class="btn gh" onclick="location.href='index.html?menu=1'">В меню</button><button class="btn" id="again">Ещё раз</button></div>
+  </section>
+</div>
+<div class="rb" id="rb"><b></b><span></span></div>
+<div class="toast" id="toast"></div>
+<script src="kit.js"></script>
+<script>
+$("setupP").innerHTML=SETUP_PLAYERS; $("sndBox").innerHTML=SND_BTN; $("crownBox").innerHTML=CROWN;
+const getPlayers=initPlayers(); soundBtn($("snd"));
+
+/* что может быть под слоем */
+const TASK={
+ 1:[{t:"Поцелуй {P_в} в шею",s:20},{t:"Сядь {ему} на колени лицом к лицу и не целуй",s:30},{t:"Укуси {P_в} за губу — нежно"},{t:"Медленно проведи пальцем от губ {P_р} до пояса"},
+    {t:"Расстегни на {нём} одну пуговицу или молнию — зубами"},{t:"Шёпотом расскажи, что ты хочешь с {ним} сделать сегодня"},{t:"Поцелуй {P_в} в ухо и шею, не трогая руками",s:20},{t:"Сделай {P_д} массаж плеч",s:40}],
+ 2:[{t:"Целуй живот {P_р} и спускайся до края белья",s:30},{t:"Ласкай {P_в} рукой через бельё",s:40},{t:"Сядь на {P_в} верхом и медленно двигайся",s:40},{t:"Оближи {ему} пальцы по одному"},
+    {t:"Покажи, как ласкаешь себя, — через бельё",s:30},{t:"Целуй внутреннюю сторону бёдер {P_р}",s:30},{t:"Сними с {P_р} верх губами и зубами"},{t:"Потрись о {P_в} всем телом",s:30}],
+ 3:[{t:"Сделай {P_д} минет",s:60,p:"m"},{t:"Сделай {P_д} куни",s:60,p:"f"},{t:"Сядь {P_д} на лицо",s:60},{t:"Ласкай {P_в} рукой, глядя в глаза",s:60},
+    {t:"Оближи {P_в} от шеи и ниже",s:45},{t:"Доведи {P_в} до стона — любым способом",s:60},{t:"Оседлай {P_в} и задай темп",s:60,a:"f"},{t:"Войди в {P_в} медленно и замри",s:30,a:"m",p:"f"}],
+};
+const POSE=["Наездница","Ложечки","Догги-стайл у края кровати","Лотос — лицом к лицу","Наездница спиной","69","Миссионерская, ноги на плечах","Стоя у стены"];
+const JACK=["Поза 69","Оральные ласки по очереди — по минуте каждому","Секс в позе, которую выберет тот, кто стёр"];
+const KIND={
+  task:{c:"t-task",i:"💋",n:"Задание"}, hot:{c:"t-hot",i:"🔥",n:"Горячее"}, x:{c:"t-x",i:"😈",n:"Без тормозов"},
+  strip:{c:"t-strip",i:"👕",n:"Сними вещь"}, stripP:{c:"t-strip",i:"🫳",n:"Раздень партнёра"}, pose:{c:"t-pose",i:"🛏",n:"Поза"}, jack:{c:"t-jack",i:"💎",n:"Джекпот"},
+};
+let PL=[], turn=0, round=1, cards=[], busy=false, used={1:new Set(),2:new Set(),3:new Set()};
+function makeRound(r){
+  const heat=r===1?"task":r===2?"hot":"x";
+  const kinds=r===1?[heat,heat,heat,"strip","stripP","task"]:r===2?[heat,heat,heat,"strip","stripP","pose"]:[heat,heat,"pose","strip","stripP","jack"];
+  return shuffle(kinds).map(k=>({k,open:false,by:-1}));
+}
+function drawWho(){ $("who").innerHTML=whoHtml(PL,turn,p=>`${p.pts} очк.`); }
+function drawGrid(){
+  $("rTitle").textContent=["","Раунд 1 · флирт","Раунд 2 · жарко","Раунд 3 · без тормозов"][round];
+  $("rLeft").textContent=`осталось ${cards.filter(c=>!c.open).length} из 6`;
+  $("grid").innerHTML=cards.map((c,i)=>`<div class="sc ${KIND[c.k].c}${c.open?" open used":""}" data-i="${i}" ${c.by>=0?`style="--pc:${TOKC[c.by][1]}"`:""}><div class="face"><i>${KIND[c.k].i}</i><b>${KIND[c.k].n}</b></div>${c.open?"":"<canvas></canvas>"}</div>`).join("");
+  $("grid").querySelectorAll(".sc:not(.open)").forEach(el=>foil(el));
+  $("hint").textContent=`${PL[turn].name}, сотри любую карту пальцем`;
+}
+function foil(el){
+  const cv=el.querySelector("canvas"), r=el.getBoundingClientRect(), dpr=Math.min(2,devicePixelRatio||1);
+  cv.width=r.width*dpr; cv.height=r.height*dpr; const g=cv.getContext("2d"); g.scale(dpr,dpr);
+  const gr=g.createLinearGradient(0,0,r.width,r.height); gr.addColorStop(0,"#c9c9d6"); gr.addColorStop(.5,"#f4f4fb"); gr.addColorStop(1,"#9fa0b5");
+  g.fillStyle=gr; g.fillRect(0,0,r.width,r.height);
+  for(let k=0;k<70;k++){ g.fillStyle=`rgba(255,255,255,${Math.random()*.7})`; g.fillRect(Math.random()*r.width,Math.random()*r.height,2,2); }
+  g.fillStyle="#6b6b80"; g.font="800 15px Unbounded, sans-serif"; g.textAlign="center"; g.fillText("СОТРИ",r.width/2,r.height/2+2);
+  g.font="700 12px Manrope, sans-serif"; g.fillText("пальцем",r.width/2,r.height/2+20);
+  g.globalCompositeOperation="destination-out"; g.lineCap="round"; g.lineJoin="round"; g.lineWidth=Math.max(30,r.width*.18);
+  let down=false, last=null, n=0;
+  const pt=e=>{ const b=cv.getBoundingClientRect(); return [e.clientX-b.left,e.clientY-b.top]; };
+  const i=+el.dataset.i;
+  cv.onpointerdown=e=>{ if(busy){ return; } unlock(); down=true; last=pt(e); cv.setPointerCapture(e.pointerId); g.beginPath(); g.arc(last[0],last[1],g.lineWidth/2,0,7); g.fill(); };
+  cv.onpointermove=e=>{ if(!down) return; const p=pt(e); g.beginPath(); g.moveTo(...last); g.lineTo(...p); g.stroke(); last=p;
+    if(++n%6===0){ noise(0,.04,.05); if(n%18===0) haptic("soft"); }
+    if(n%10===0 && cleared(g,cv)>.5){ down=false; reveal(el,i); } };
+  cv.onpointerup=cv.onpointercancel=()=>{ down=false; if(cleared(g,cv)>.5) reveal(el,i); };
+}
+function cleared(g,cv){ const d=g.getImageData(0,0,cv.width,cv.height).data; let c=0,t=0; for(let k=3;k<d.length;k+=4*40){ t++; if(d[k]<40) c++; } return c/t; }
+const me=()=>PL[turn], partner=()=>PL[1-turn];
+function pickTask(r){ const pool=TASK[r].map((x,i)=>[x,i]).filter(([x])=>(!x.a||x.a===me().g)&&(!x.p||x.p===partner().g));
+  let free=pool.filter(([,i])=>!used[r].has(i)); if(!free.length){ used[r].clear(); free=pool; } const [x,i]=pick(free); used[r].add(i); return x; }
+async function reveal(el,i){
+  const c=cards[i]; if(c.open||busy) return; busy=true; c.open=true; c.by=turn;
+  el.classList.add("open","mine"); el.style.setProperty("--pc",TOKC[turn][1]); sfx.good(); notify("success");
+  if(c.k==="jack"){ confetti(["#ffd166","#fff3b8","#ff2e7e","#fff"]); sfx.fanfare(); }
+  await wait(650);
+  const K=KIND[c.k]; let x, pts=1;
+  if(c.k==="strip") x={t:"Сними с себя одну вещь — медленно, глядя {ему} в глаза"};
+  else if(c.k==="stripP") x={t:"Сними одну вещь с {P_р} — как захочешь"};
+  else if(c.k==="pose") x={t:`Поза «${pick(POSE)}» — примите её и не останавливайтесь`,s:60};
+  else if(c.k==="jack"){ x={t:`Джекпот! ${pick(JACK)}`,s:120}; pts=3; }
+  else x=pickTask(round);
+  const r=await sheet({tag:`${K.i} ${K.n}`,who:`${me().name}, это тебе:`,text:fill(x.t,me(),partner()),s:x.s,zc:getComputedStyle(el).getPropertyValue("--k2"),skip:"Пропустить (0)",done:`Сделано ✓ (+${pts})`});
+  if(r==="done"){ me().pts+=pts; sfx.good(); } else sfx.bad();
+  el.classList.add("used");
+  turn=1-turn; busy=false; drawWho();
+  if(cards.every(c=>c.open)){
+    if(round<3){ round++; cards=makeRound(round); roundBanner(); await wait(1400); drawGrid(); }
+    else return finish();
+  } else { $("rLeft").textContent=`осталось ${cards.filter(c=>!c.open).length} из 6`; $("hint").textContent=`${me().name}, сотри любую карту пальцем`; }
+}
+function roundBanner(){ const b=$("rb"); b.querySelector("b").textContent=`Раунд ${round}`; b.querySelector("span").textContent=round===2?"Становится жарко 🩷":"Без тормозов 🔥";
+  b.classList.add("on"); sfx.fanfare(); notify("success"); setTimeout(()=>b.classList.remove("on"),1300); }
+function finish(){
+  showScr("s-fin"); const [a,b]=PL;
+  if(a.pts===b.pts){ $("finT").textContent="Ничья!"; $("finS").textContent=`По ${a.pts} очков у каждого`;
+    $("wish").innerHTML="<small>Финал для обоих</small>Выбирайте позу вместе — и до самого конца 🔥"; }
+  else { const W=a.pts>b.pts?a:b, Lz=W===a?b:a; $("finT").textContent=`${W.name} ${gf("победил(а)",W.g)}!`; $("finS").textContent=`${W.pts} : ${Lz.pts}`; wishBox($("wish"),W,Lz); }
+  sfx.win(); notify("success"); fireworks();
+}
+function start(){ PL.forEach(p=>p.pts=0); turn=Math.random()<.5?0:1; round=1; cards=makeRound(1); busy=false; showScr("s-game"); drawWho(); requestAnimationFrame(drawGrid); toast(`Первой карту стирает: ${PL[turn].name}`); }
+$("go").onclick=()=>{ const p=getPlayers(); if(!p) return; PL=p; start(); };
+$("again").onclick=()=>{ clearInterval(fwT); start(); };
+</script>
+</body>
+</html>

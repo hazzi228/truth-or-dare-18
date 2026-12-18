@@ -32,6 +32,7 @@ const unlock=()=>{
 };
 ["pointerdown","touchend","click"].forEach(t=>document.addEventListener(t,unlock,{passive:true}));
 function tone(f,t0,dur,type="triangle",vol=.16,slide){
+  if(!isFinite(f)) return;
   if(!audio||!sound) return; const t=audio.currentTime+t0, o=audio.createOscillator(), g=audio.createGain();
   o.type=type; o.frequency.setValueAtTime(f,t); if(slide) o.frequency.exponentialRampToValueAtTime(slide,t+dur);
   g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(vol,t+.015); g.gain.exponentialRampToValueAtTime(.001,t+dur);
@@ -45,7 +46,7 @@ function noise(t0,dur,vol=.12){
 }
 const sfx={
   dice:()=>{ for(let i=0;i<7;i++) noise(i*.07,.05,.1); },
-  step:i=>tone(520+i*40,0,.09,"sine",.1),
+  step:(i=0)=>tone(520+i*40,0,.09,"sine",.1),
   flip:()=>{ noise(0,.12,.14); tone(700,.02,.08,"sine",.06); },
   good:()=>{ tone(660,0,.12,"triangle",.16); tone(990,.1,.2,"triangle",.16); },
   bad:()=>{ tone(300,0,.25,"sine",.16,140); },
@@ -159,4 +160,57 @@ function wishBox(el, winner, loser){
     el.innerHTML=`<small>${winner.name} загадывает желание для ${decline(loser.name,"р",loser.g==="f")}. Например:</small>«${list[i%list.length]}»<button class="wnext">↻ Другое желание</button>`;
     el.querySelector(".wnext").onclick=()=>{ i++; haptic(); draw(); }; };
   draw();
+}
+
+/* ---------- карточка задания снизу ---------- */
+// sheet({tag, who, text, s, zc, done:"Сделано ✓", skip:"Пропустить"|null}) → Promise<"done"|"skip">
+let sheetTimer=0;
+function sheet(o){
+  let el=$("sheet");
+  if(!el){ el=document.createElement("div"); el.className="sheet"; el.id="sheet";
+    el.innerHTML='<div class="cd"><span class="tag" id="shTag"></span><h3 id="shWho"></h3><p id="shText"></p><button class="btn gh tm" id="shTimer" hidden></button><div class="tools" id="shTools"><button class="btn gh" id="shSkip"></button><button class="btn" id="shDone"></button></div></div>';
+    document.body.appendChild(el); }
+  el.style.setProperty("--zc",o.zc||"#ff2e7e");
+  $("shTag").textContent=o.tag||""; $("shTag").hidden=!o.tag; $("shWho").textContent=o.who||""; $("shText").textContent=o.text;
+  const tb=$("shTimer"); clearInterval(sheetTimer); tb.classList.remove("run"); tb.style.removeProperty("--p");
+  if(o.s){ tb.hidden=false; tb.textContent=`▶ Запустить таймер · ${o.s} сек`;
+    tb.onclick=()=>{ let left=o.s; tb.classList.add("run"); tb.onclick=null;
+      const tick=()=>{ tb.textContent=left>0?`⏱ ${left} сек`:"⏰ Время!"; tb.style.setProperty("--p",((o.s-left)/o.s*100)+"%");
+        if(left<=3&&left>0) sfx.beep(); if(left<=0){ clearInterval(sheetTimer); sfx.done(); notify("success"); } left--; };
+      tick(); sheetTimer=setInterval(tick,1000); }; } else tb.hidden=true;
+  $("shSkip").hidden=!o.skip; $("shSkip").textContent=o.skip||""; $("shTools").classList.toggle("one",!o.skip);
+  $("shDone").textContent=o.done||"Сделано ✓";
+  el.classList.add("on"); sfx.flip(); haptic("medium");
+  return new Promise(res=>{
+    const close=r=>{ clearInterval(sheetTimer); el.classList.remove("on"); haptic("light"); setTimeout(()=>res(r),250); };
+    $("shDone").onclick=()=>close("done"); $("shSkip").onclick=()=>close("skip");
+  });
+}
+// «снимай»-модалка (разметка .strip создаётся сама)
+function stripShow(k, who, left, sad){
+  let s=$("kstrip");
+  if(!s){ s=document.createElement("div"); s.className="strip"; s.id="kstrip";
+    s.innerHTML='<div class="rays"></div><div class="cd"><div class="big" id="ksBig"></div><div class="who" id="ksWho"></div><div class="what" id="ksWhat"></div><div class="left" id="ksLeft"></div><div class="tap">нажми, чтобы продолжить</div></div>';
+    document.body.appendChild(s); }
+  s.classList.toggle("sad",!!sad);
+  $("ksBig").style.cssText=vars(k); $("ksBig").innerHTML=ico(k); $("ksWho").textContent=who; $("ksWhat").textContent=C[k][2]; $("ksLeft").textContent=left;
+  s.classList.add("on"); sad?sfx.sad():sfx.fanfare(); notify(sad?"warning":"success"); confetti(sad?["#ff2e7e","#ff86b6","#b79bff","#fff"]:null);
+  return new Promise(res=>{ let done=false; const close=()=>{ if(done) return; done=true; s.classList.remove("on"); setTimeout(res,300); }; s.onclick=close; setTimeout(close,3400); });
+}
+const TOKC=[["#3d6bff","#6fc3ff"],["#ff2e7e","#ff9ac8"]];
+function whoHtml(PL,turn,sub){ return PL.map((p,i)=>`<div class="pc2${i===turn?" on":""}" style="--pc:${TOKC[i][1]}"><span class="av2" style="--t1:${TOKC[i][0]};--t2:${TOKC[i][1]}">${p.name[0].toUpperCase()}</span><div>${p.name}${sub?`<br><small>${sub(p,i)}</small>`:""}</div></div>`).join(""); }
+function showScr(id){ document.querySelectorAll(".scr").forEach(s=>s.classList.toggle("on",s.id===id)); scrollTo(0,0); }
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+let fwT=0;
+function fireworks(){ burst(); clearInterval(fwT); fwT=setInterval(burst,900); setTimeout(()=>clearInterval(fwT),10000); }
+const CROWN='<svg class="crown" viewBox="0 0 120 96"><defs><linearGradient id="gc" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff3b8"/><stop offset="1" stop-color="#ffb020"/></linearGradient></defs><path d="M10 80 L4 22 L34 46 L60 8 L86 46 L116 22 L110 80 Z" fill="url(#gc)" stroke="#e09a1a" stroke-width="3" stroke-linejoin="round"/><rect x="10" y="80" width="100" height="12" rx="4" fill="#ffb020"/><circle cx="60" cy="56" r="9" fill="#ff2e7e"/><circle cx="32" cy="62" r="6" fill="#3de0ff"/><circle cx="88" cy="62" r="6" fill="#3de0ff"/></svg>';
+const SETUP_PLAYERS='<div class="pl"><input class="in" id="n1" maxlength="20" placeholder="Имя первого игрока"><div class="sx2"><button data-g="m">♂</button><button data-g="f">♀</button></div></div><div class="pl"><input class="in" id="n2" maxlength="20" placeholder="Имя второго игрока"><div class="sx2"><button data-g="m">♂</button><button data-g="f">♀</button></div></div>';
+const SND_BTN='<button class="snd" id="snd" aria-label="Звук"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z" fill="#fff" stroke="none"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg></button>';
+// уровни одежды для стрип-игр
+const STRIP_LV=[["Лёгкий","кепка, носки, кофта…"],["Средний","до белья"],["Грязный","до полной наготы"]];
+function levelPicker(el,key,labels=STRIP_LV){
+  let lv=store.get(key,labels.length);
+  const draw=()=>{ el.innerHTML=labels.map(([a,b],i)=>`<div class="lvl${lv===i+1?" on":""}" data-l="${i+1}"><div class="h">${a}<i>${b}</i></div></div>`).join("");
+    el.querySelectorAll(".lvl").forEach(e=>e.onclick=()=>{ lv=+e.dataset.l; store.set(key,lv); haptic(); draw(); }); };
+  draw(); return ()=>lv;
 }

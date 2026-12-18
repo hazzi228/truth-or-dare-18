@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#140a14">
+<title>Колесо страсти</title>
+<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="apple-touch-icon.png">
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Manrope:wght@500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="kit.css">
+<style>
+.who{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.prog{display:flex;justify-content:space-between;font:800 14px var(--H)}
+.prog span{font:800 12px Manrope;color:var(--mut)}
+.wheels{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px}
+.wh{position:relative;width:var(--d);height:var(--d)}
+.wh .disc{position:absolute;inset:0;border-radius:50%;box-shadow:0 0 0 5px #fff2,0 0 0 9px #2a1028,0 16px 40px #000a,0 0 60px -10px var(--pink);transition:transform 4s cubic-bezier(.12,.75,.12,1)}
+.wh .lab{position:absolute;left:50%;top:50%;width:0;height:0}
+.wh .lab b{position:absolute;left:0;top:0;transform-origin:0 0;white-space:nowrap;font:800 var(--fs) var(--H);color:#fff;text-shadow:0 1px 3px #0009}
+.wh .hub{position:absolute;left:50%;top:50%;width:22%;height:22%;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(#fff,#ffd1e4);box-shadow:0 4px 12px #0008;display:grid;place-items:center;font-size:calc(var(--d) * .09)}
+.wh .ptr{position:absolute;top:-14px;left:50%;transform:translateX(-50%);width:0;height:0;border:14px solid transparent;border-top:24px solid var(--gold);filter:drop-shadow(0 3px 4px #0009);z-index:2}
+#w1{--d:min(300px,74vw);--fs:11px}
+#w2{--d:min(210px,52vw);--fs:10px}
+.res{text-align:center;min-height:56px;font:800 20px/1.25 var(--H)}
+.res small{display:block;font:700 13px Manrope;color:var(--mut)}
+</style>
+</head>
+<body>
+<div id="app">
+  <section class="scr on" id="s-start">
+    <button class="back" onclick="location.href='index.html?menu=1'">← Другая игра</button>
+    <h2 class="ttl">Колесо<br>страсти</h2>
+    <p class="sub">Крути по очереди: большое колесо выбирает, что делать, малое — куда.</p>
+    <div id="setupP"></div>
+    <h2 class="ttl s">Насколько смело?</h2>
+    <div class="lv" id="lv"></div>
+    <div class="rules"><b>Как играть</b><ul>
+      <li>12 вращений на двоих, с каждым кругом зоны становятся смелее.</li>
+      <li>Выпало «👕 Сними» — снимаешь вещь. «💎 Джекпот» — особое задание для обоих.</li>
+      <li>Выполнил(а) — +1 очко. Пропуск — 0. Больше очков — загадываешь желание.</li>
+    </ul></div>
+    <div class="spacer"></div>
+    <button class="btn" id="go">Крутить</button>
+  </section>
+
+  <section class="scr" id="s-game" style="gap:10px">
+    <div class="row2"><div class="who" id="who" style="flex:1"></div><span id="sndBox"></span></div>
+    <div class="prog"><div id="pT"></div><span id="pN"></span></div>
+    <div class="wheels">
+      <div class="wh" id="w1"><div class="ptr"></div><div class="disc" id="d1"></div><div class="hub">💋</div></div>
+      <div class="wh" id="w2"><div class="ptr"></div><div class="disc" id="d2"></div><div class="hub">📍</div></div>
+    </div>
+    <div class="res" id="res"></div>
+    <button class="btn" id="spin">Крутить колесо</button>
+  </section>
+
+  <section class="scr" id="s-fin">
+    <div class="win"><div id="crownBox"></div><h2 id="finT"></h2><p class="sub" style="font-size:15px" id="finS"></p><div class="wish" id="wish"></div></div>
+    <div class="tools"><button class="btn gh" onclick="location.href='index.html?menu=1'">В меню</button><button class="btn" id="again">Ещё раз</button></div>
+  </section>
+</div>
+<div class="toast" id="toast"></div>
+<script src="kit.js"></script>
+<script>
+$("setupP").innerHTML=SETUP_PLAYERS; $("sndBox").innerHTML=SND_BTN; $("crownBox").innerHTML=CROWN;
+const getPlayers=initPlayers(); soundBtn($("snd"));
+const getLevel=levelPicker($("lv"),"wheelLevel",[["Нежно","шея, губы, спина"],["Горячо","грудь, живот, бёдра"],["Без запретов","и ниже пояса"]]);
+const ACT=[
+  {k:"kiss",n:"Поцелуй",c:"#d92f7a",t:"Целуй {z} {P_р}",s:20},
+  {k:"lick",n:"Лизни",c:"#7b5cff",t:"Медленно облизывай {z} {P_р}",s:20},
+  {k:"bite",n:"Укуси",c:"#e8521f",t:"Нежно покусывай {z} {P_р}",s:15},
+  {k:"hand",n:"Ласкай",c:"#2f5bd8",t:"Ласкай рукой {z} {P_р}",s:30},
+  {k:"strip",n:"👕 Сними",c:"#0f8a6a"},
+  {k:"breath",n:"Дыхание",c:"#b0359a",t:"Дыши горячо на {z} {P_р}, почти касаясь губами",s:20},
+  {k:"rub",n:"Массаж",c:"#c2361a",t:"Медленно массируй {z} {P_р}",s:30},
+  {k:"jack",n:"💎 Джекпот",c:"#b88a12"},
+];
+// зоны: [винительный падеж, подпись на колесе, уровень]
+const ZONES=[["шею","шея",1],["губы","губы",1],["ухо","ухо",1],["спину","спина",1],["запястье","запястье",1],
+  ["грудь","грудь",2],["живот","живот",2],["бёдра","бёдра",2],["ягодицы","ягодицы",2],["соски","соски",2],
+  ["внутреннюю сторону бедра","внутр. бедро",3],["низ живота","низ живота",3],["интимную зону","интим",3],["то, что ниже пояса","ниже пояса",3]];
+const JACK=["Поза 69 — минуту без остановки","Целуйтесь без рук, пока оба не разденетесь до белья","Оральные ласки по очереди — по минуте каждому","Тот, кто крутил, выбирает позу — и до конца"];
+const TOTAL=12;
+let PL=[], turn=0, n=0, busy=false, rot=[0,0], zones=[];
+function wheelBg(items,colors){ const step=360/items.length; return `conic-gradient(${items.map((_,i)=>`${colors[i]} ${i*step}deg ${(i+1)*step}deg`).join(",")})`; }
+function drawWheel(id,items,colors){
+  const d=$(id), step=360/items.length; d.style.background=wheelBg(items,colors);
+  d.innerHTML=items.map((t,i)=>{ const a=i*step+step/2-90; return `<div class="lab"><b style="transform:rotate(${a}deg) translate(calc(var(--d) * .16),-50%)">${t}</b></div>`; }).join("");
+}
+function zonesFor(c){ const z=ZONES.filter(x=>c===1?x[2]===1:c===2?x[2]===2:x[2]>=2); return z.length>8?shuffle(z).slice(0,8):z; }
+function setup(){
+  drawWheel("d1",ACT.map(a=>a.n),ACT.map(a=>a.c));
+  zones=zonesFor(Math.min(getLevel(),1+Math.floor(n/4)));     // зоны смелеют каждые 4 вращения
+  const zc=["#3a1a5c","#5a1d4a","#3a1a5c","#5a1d4a","#3a1a5c","#5a1d4a","#3a1a5c","#5a1d4a"];
+  drawWheel("d2",zones.map(z=>z[1]),zc);
+}
+function drawWho(){ $("who").innerHTML=whoHtml(PL,turn,p=>`${p.pts} очк.`); $("pT").textContent=`${PL[turn].name} крутит`; $("pN").textContent=`вращение ${n+1} из ${TOTAL}`; }
+function spinTo(id,idx,count,k){
+  const step=360/count, target=360-(idx*step+step/2)+(Math.random()-.5)*step*.6;
+  rot[k]+=360*(5+k)+((target-rot[k])%360+360)%360; $(id).style.transform=`rotate(${rot[k]}deg)`;
+}
+async function spin(){
+  if(busy) return; busy=true; unlock(); haptic("medium"); $("spin").disabled=true; $("res").innerHTML="";
+  const ai=Math.floor(Math.random()*ACT.length), zi=Math.floor(Math.random()*zones.length);
+  spinTo("d1",ai,ACT.length,0); spinTo("d2",zi,zones.length,1);
+  let t=0; const tick=setInterval(()=>{ t++; tone(900,0,.02,"square",.03); if(t%3===0) haptic("soft"); },90);
+  setTimeout(()=>clearInterval(tick),3200);
+  await wait(4100); sfx.good();
+  const a=ACT[ai], z=zones[zi], me=PL[turn], pa=PL[1-turn]; let text, tag, s, pts=1;
+  if(a.k==="strip"){ text="Сними с себя одну вещь — медленно, как в стриптизе"; tag="👕 Сними"; }
+  else if(a.k==="jack"){ text=pick(JACK); tag="💎 Джекпот"; s=60; pts=2; confetti(["#ffd166","#fff3b8","#ff2e7e"]); sfx.fanfare(); }
+  else { text=a.t.replace("{z}",z[0]); tag=`${a.n} · ${z[1]}`; s=a.s; }
+  text=fill(text,me,pa);
+  $("res").innerHTML=`${tag}<small>${me.name} → ${pa.name}</small>`;
+  await wait(500);
+  const r=await sheet({tag,who:`${me.name}, твоё задание:`,text,s,zc:a.c,skip:"Пропустить (0)",done:`Сделано ✓ (+${pts})`});
+  if(r==="done") me.pts+=pts;
+  n++; if(n>=TOTAL) return finish();
+  turn=1-turn; setup(); drawWho(); busy=false; $("spin").disabled=false; $("res").innerHTML="";
+}
+function finish(){
+  showScr("s-fin"); const [a,b]=PL;
+  if(a.pts===b.pts){ $("finT").textContent="Ничья!"; $("finS").textContent=`По ${a.pts} очков`; $("wish").innerHTML="<small>Финал для обоих</small>Выбирайте позу вместе — и до самого конца 🔥"; }
+  else { const W=a.pts>b.pts?a:b, Lz=W===a?b:a; $("finT").textContent=`${W.name} ${gf("победил(а)",W.g)}!`; $("finS").textContent=`${W.pts} : ${Lz.pts}`; wishBox($("wish"),W,Lz); }
+  sfx.win(); notify("success"); fireworks();
+}
+function start(){ PL.forEach(p=>p.pts=0); n=0; turn=Math.random()<.5?0:1; busy=false; showScr("s-game"); setup(); drawWho(); $("spin").disabled=false; $("res").innerHTML=""; toast(`Первым крутит ${PL[turn].name}`); }
+$("spin").onclick=spin;
+$("go").onclick=()=>{ const p=getPlayers(); if(!p) return; PL=p; start(); };
+$("again").onclick=()=>{ clearInterval(fwT); start(); };
+</script>
+</body>
+</html>

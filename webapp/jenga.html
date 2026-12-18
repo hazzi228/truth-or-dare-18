@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#140a14">
+<title>Дженга страсти</title>
+<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="apple-touch-icon.png">
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Manrope:wght@500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="kit.css">
+<style>
+.who{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.meter{display:flex;align-items:center;gap:10px;font-size:13px;font-weight:800;color:var(--mut)}
+.meter .bar{flex:1;height:8px;border-radius:9px;background:#ffffff14;overflow:hidden}
+.meter .bar i{display:block;height:100%;width:var(--r,0%);border-radius:9px;background:linear-gradient(90deg,var(--ok),var(--gold),var(--bad));background-size:300px 100%;transition:width .5s}
+.stage{flex:1;display:flex;align-items:flex-end;justify-content:center;position:relative;min-height:400px;padding-bottom:16px}
+.stage::after{content:"";position:absolute;bottom:4px;left:12%;right:12%;height:14px;border-radius:50%;background:radial-gradient(#000a,transparent 70%)}
+.tower{--bh:min(36px,calc((var(--vh,100dvh) - 300px) / 13.5));display:flex;flex-direction:column;gap:3px;width:min(270px,76vw);transform-origin:50% 100%;position:relative;z-index:1}
+.tower.wob{animation:wob var(--wd,2.6s) ease-in-out infinite}
+@keyframes wob{25%{transform:rotate(calc(var(--w) * 1deg))}75%{transform:rotate(calc(var(--w) * -1deg))}}
+.tower.shake{animation:tshake .5s}
+@keyframes tshake{20%{transform:rotate(1.6deg) translateX(3px)}50%{transform:rotate(-1.4deg)}80%{transform:rotate(.8deg)}}
+.row{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;height:var(--bh)}
+.bl{border:0;border-radius:6px;cursor:pointer;position:relative;padding:0;
+  background:linear-gradient(180deg,color-mix(in srgb,var(--b) 70%,#fff) 0 18%,var(--b) 19% 80%,color-mix(in srgb,var(--b) 60%,#000) 81%);
+  box-shadow:inset 0 0 0 1px #ffffff30,0 3px 6px -2px #0008;transition:transform .5s cubic-bezier(.5,0,.3,1),opacity .5s}
+.bl::before{content:"";position:absolute;inset:4px 10%;border-radius:3px;background:repeating-linear-gradient(90deg,transparent 0 9px,#ffffff14 9px 11px)}
+.row.alt .bl::before{background:repeating-linear-gradient(0deg,transparent 0 5px,#ffffff14 5px 7px)}
+.bl:active{transform:scale(.95)}
+.bl.out{opacity:0;pointer-events:none;transform:translateX(var(--dx,140%)) rotate(var(--dr,8deg))}
+.bl.gone{visibility:hidden}
+.bl.top{filter:brightness(.7);cursor:not-allowed}
+.h1{--b:#7b5cff}.h2{--b:#d92f7a}.h3{--b:#e8521f}
+.fall .bl{transition:transform 1.1s cubic-bezier(.4,.1,.6,1),opacity 1.1s;transform:translate(var(--fx),var(--fy)) rotate(var(--fr));opacity:.0}
+.legend{display:flex;justify-content:center;gap:12px;font-size:12px;font-weight:800;color:var(--mut)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+</style>
+</head>
+<body>
+<div id="app">
+  <section class="scr on" id="s-start">
+    <button class="back" onclick="location.href='index.html?menu=1'">← Другая игра</button>
+    <h2 class="ttl">Дженга<br>страсти</h2>
+    <p class="sub">Тяни блоки из башни по очереди. Каждый блок — задание. Чем ниже — тем горячее, но тем сильнее шатается башня.</p>
+    <div id="setupP"></div>
+    <div class="rules"><b>Как играть</b><ul>
+      <li>Нажми на блок — он выедет, а ты получишь задание.</li>
+      <li>🟣 верх — флирт · 🩷 середина — жарко · 🔥 низ — без тормозов.</li>
+      <li>Последний блок в ряду и верхний ряд трогать нельзя.</li>
+      <li>Внутри спрятаны сюрпризы: 👕 сними вещь, 🫳 раздень партнёра.</li>
+      <li>У кого башня рухнет — проиграл, победитель загадывает желание.</li>
+    </ul></div>
+    <div class="spacer"></div>
+    <button class="btn" id="go">Построить башню</button>
+  </section>
+
+  <section class="scr" id="s-game" style="gap:10px">
+    <div class="row2"><div class="who" id="who" style="flex:1"></div><span id="sndBox"></span></div>
+    <div class="meter">Устойчивость<div class="bar"><i id="risk"></i></div><span id="riskT"></span></div>
+    <div class="stage"><div class="tower" id="tower"></div></div>
+    <div class="legend"><span><i style="background:#7b5cff"></i>флирт</span><span><i style="background:#d92f7a"></i>жарко</span><span><i style="background:#e8521f"></i>без тормозов</span></div>
+  </section>
+
+  <section class="scr" id="s-fin">
+    <div class="win"><div id="crownBox"></div><h2 id="finT"></h2><p class="sub" style="font-size:15px" id="finS"></p><div class="wish" id="wish"></div></div>
+    <div class="tools"><button class="btn gh" onclick="location.href='index.html?menu=1'">В меню</button><button class="btn" id="again">Ещё раз</button></div>
+  </section>
+</div>
+<div class="toast" id="toast"></div>
+<script src="kit.js"></script>
+<script>
+$("setupP").innerHTML=SETUP_PLAYERS; $("sndBox").innerHTML=SND_BTN; $("crownBox").innerHTML=CROWN;
+const getPlayers=initPlayers(); soundBtn($("snd"));
+const ROWS=12;
+const TASK={
+ 1:[{t:"Поцелуй {P_в} в шею",s:20},{t:"Шёпотом скажи {P_д}, что тебя в {нём} заводит"},{t:"Укуси {P_в} за мочку уха"},{t:"Медленно проведи пальцами по губам {P_р}",s:15},
+    {t:"Сделай {P_д} массаж плеч",s:40},{t:"Поцелуй {P_в} так, будто вы впервые наедине",s:20},{t:"Расстегни на {нём} что-нибудь — зубами"},{t:"Сядь {ему} на колени и смотри в глаза",s:30},
+    {t:"Поцелуй {P_в} в три места на свой выбор"},{t:"Проведи языком по шее {P_р} снизу вверх"}],
+ 2:[{t:"Целуй живот {P_р} и спускайся до края белья",s:30},{t:"Ласкай {P_в} рукой через бельё",s:40},{t:"Сядь на {P_в} верхом и двигайся медленно",s:40},
+    {t:"Разденься до белья как в стриптизе",s:45},{t:"Целуй внутреннюю сторону бёдер {P_р}",s:30},{t:"Оближи {ему} пальцы по одному"},{t:"Покажи, как ласкаешь себя, — через бельё",s:30},
+    {t:"Потрись о {P_в} всем телом",s:30},{t:"Целуй {P_в} в губы без рук",s:40},{t:"Расскажи {P_д} самую грязную фантазию про {него}"}],
+ 3:[{t:"Сделай {P_д} минет",s:60,p:"m"},{t:"Сделай {P_д} куни",s:60,p:"f"},{t:"Сядь {P_д} на лицо",s:60},{t:"Поза 69",s:60},{t:"Оседлай {P_в} — темп за тобой",s:60,a:"f"},
+    {t:"Возьми {P_в} сзади",s:60,a:"m",p:"f"},{t:"Ласкай {P_в} рукой, глядя в глаза",s:60},{t:"Доведи {P_в} до стона — любым способом",s:60},{t:"Оближи {P_в} от шеи и ниже",s:45},
+    {t:"Ложечки: ты сзади и ласкаешь рукой",s:60},{t:"Возьми в рот и смотри {ему} в глаза",s:45,p:"m"},{t:"Сядь сверху спиной к {P_д}",s:60,a:"f",p:"m"}],
+};
+const heatOf=r=>r<4?3:r<8?2:1;   // r=0 — нижний ряд
+let PL=[], turn=0, T=[], pulls=0, busy=false, used={1:new Set(),2:new Set(),3:new Set()};
+function build(){
+  T=Array.from({length:ROWS},()=>[{in:1},{in:1},{in:1}]);
+  // сюрпризы
+  const spots=shuffle(Array.from({length:(ROWS-1)*3},(_,i)=>i)).slice(0,5);
+  spots.forEach((s,j)=>T[Math.floor(s/3)][s%3].sp=j<3?"strip":"stripP");
+}
+function draw(){
+  let h=""; for(let r=ROWS-1;r>=0;r--){
+    h+=`<div class="row${r%2?" alt":""}">`+T[r].map((b,c)=>`<button class="bl h${heatOf(r)}${b.in?"":" gone"}${r===ROWS-1?" top":""}" data-r="${r}" data-c="${c}"></button>`).join("")+"</div>"; }
+  $("tower").innerHTML=h;
+  $("tower").querySelectorAll(".bl").forEach(b=>b.onclick=()=>pull(+b.dataset.r,+b.dataset.c,b));
+  drawRisk();
+}
+function rowAfter(r,c){ const a=T[r].map((b,i)=>i===c?0:b.in); return a; }
+function riskOf(r,c){
+  const a=rowAfter(r,c); let x=.01+pulls*.006;
+  if(a[1]===0 && a[0]+a[2]===1) x+=.15;   // остался один крайний блок
+  if(a[1]===1 && a[0]+a[2]===0) x+=.03;    // остался только средний
+  if(r<4) x+=.02;                          // низ — опаснее
+  return Math.min(.6,x);
+}
+function drawRisk(){
+  const base=Math.min(.6,.01+pulls*.006), st=Math.round((1-base/.6)*100);
+  $("risk").style.setProperty("--r",(100-st)+"%"); $("riskT").textContent=st+"%";
+  const tw=$("tower"); tw.style.setProperty("--w",Math.min(2.2,pulls*.09).toFixed(2)); tw.style.setProperty("--wd",Math.max(.9,2.6-pulls*.06)+"s");
+  tw.classList.toggle("wob",pulls>2);
+}
+function drawWho(){ $("who").innerHTML=whoHtml(PL,turn,(p,i)=>i===turn?"тянет блок":"ждёт"); }
+const me=()=>PL[turn], partner=()=>PL[1-turn];
+function pickTask(h){ const pool=TASK[h].map((x,i)=>[x,i]).filter(([x])=>(!x.a||x.a===me().g)&&(!x.p||x.p===partner().g));
+  let free=pool.filter(([,i])=>!used[h].has(i)); if(!free.length){ used[h].clear(); free=pool; } const [x,i]=pick(free); used[h].add(i); return x; }
+async function pull(r,c,el){
+  if(busy) return; unlock();
+  if(r===ROWS-1){ toast("Верхний ряд трогать нельзя"); haptic("light"); return; }
+  if(T[r].filter(b=>b.in).length<=1){ toast("Это последний блок в ряду — башня упадёт сразу"); notify("warning"); return; }
+  busy=true; const risk=riskOf(r,c); T[r][c].in=0; pulls++;
+  el.style.setProperty("--dx",(c===0?-150:c===2?150:(Math.random()<.5?-150:150))+"%"); el.style.setProperty("--dr",(c===0?-10:10)+"deg");
+  el.classList.add("out"); noise(0,.35,.08); tone(140,0,.4,"sawtooth",.04,90); haptic("medium");
+  const tw=$("tower"); tw.classList.remove("shake"); void tw.offsetWidth; tw.classList.add("shake"); setTimeout(()=>tw.classList.remove("shake"),520);
+  await wait(550);
+  if(Math.random()<risk) return collapse();
+  drawRisk();
+  const b=T[r][c], h=heatOf(r); let x, tag;
+  if(b.sp==="strip"){ x={t:"Сними с себя одну вещь — медленно"}; tag="👕 Сюрприз"; }
+  else if(b.sp==="stripP"){ x={t:"Сними одну вещь с {P_р}"}; tag="🫳 Сюрприз"; }
+  else { x=pickTask(h); tag=["","🟣 Флирт","🩷 Жарко","🔥 Без тормозов"][h]; }
+  await sheet({tag,who:`${me().name}, твоё задание:`,text:fill(x.t,me(),partner()),s:x.s,zc:["","#7b5cff","#d92f7a","#e8521f"][h]});
+  el.classList.add("gone");
+  turn=1-turn; busy=false; drawWho();
+}
+async function collapse(){
+  const tw=$("tower"); sfx.drop(); notify("error"); setTimeout(()=>{ noise(0,.6,.25); tone(70,0,.6,"sine",.3,30); },350);
+  tw.classList.remove("wob"); tw.querySelectorAll(".bl").forEach((b,i)=>{ b.style.setProperty("--fx",((Math.random()-.5)*360)+"px"); b.style.setProperty("--fy",(80+Math.random()*320)+"px"); b.style.setProperty("--fr",((Math.random()-.5)*540)+"deg"); b.style.transitionDelay=(Math.random()*.25)+"s"; });
+  tw.classList.add("fall"); toast(`💥 Башня рухнула у ${decline(me().name,"р",me().g==="f")}!`,2500);
+  await wait(1700);
+  const Lz=me(), W=partner(); showScr("s-fin");
+  $("finT").textContent=`${W.name} ${gf("победил(а)",W.g)}!`; $("finS").textContent=`Башня рухнула на ${pulls}-м блоке — у ${decline(Lz.name,"р",Lz.g==="f")}`;
+  wishBox($("wish"),W,Lz); sfx.win(); fireworks();
+}
+function start(){ pulls=0; busy=false; turn=Math.random()<.5?0:1; used={1:new Set(),2:new Set(),3:new Set()}; build(); showScr("s-game"); $("tower").classList.remove("fall"); draw(); drawWho(); toast(`Первым тянет ${PL[turn].name}`); }
+$("go").onclick=()=>{ const p=getPlayers(); if(!p) return; PL=p; start(); };
+$("again").onclick=()=>{ clearInterval(fwT); start(); };
+</script>
+</body>
+</html>

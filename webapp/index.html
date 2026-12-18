@@ -209,6 +209,12 @@
   .mode p{margin:0;font-size:14px;color:var(--muted)}
   .mode svg.art{position:absolute;top:10px;right:8px;width:124px;height:108px}
   .mode h3{font-size:20px}
+  .modes2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .mode.sm{min-height:150px}
+  .mode.sm .in{padding:14px}
+  .mode.sm h3{font-size:15px}
+  .mode.sm p{font-size:12px}
+  .mode.sm .em{position:absolute;top:10px;right:12px;font-style:normal;font-size:40px;filter:drop-shadow(0 4px 10px #0008)}
   .mode .new{position:absolute;top:14px;left:14px;font-weight:800;font-size:11px;padding:4px 9px;border-radius:99px;color:#160a17;
     background:linear-gradient(90deg,#3de0ff,#9ff3ff,#3de0ff);background-size:200% 100%;animation:mshine 2s linear infinite}
   @keyframes mshine{to{background-position:200% 0}}
@@ -289,6 +295,12 @@
           <path d="M136 30 l8 10 h-5 v12 h-6 v-12 h-5z" fill="#2ecc8f"/><path d="M136 100 l8 -10 h-5 v-12 h-6 v12 h-5z" fill="#6a8dff"/></g></svg>
         <h3>Больше —<br>меньше</h3><p>Карты на раздевание: не угадал — снимай</p>
       </div></button>
+      <div class="modes2">
+        <button class="mode sm" data-go="scratch.html" style="--c1:#c9c9d6;--c2:#ff2e7e;--c3:#ffd166"><div class="in"><span class="new">Новое</span><i class="em">🪙</i><h3>Скретч-карты</h3><p>Сотри слой — получи сюрприз</p></div></button>
+        <button class="mode sm" data-go="jenga.html" style="--c1:#e8521f;--c2:#7b5cff;--c3:#d92f7a"><div class="in"><span class="new">Новое</span><i class="em">🧱</i><h3>Дженга страсти</h3><p>Тяни блок — пока не рухнет</p></div></button>
+        <button class="mode sm" data-go="rps.html" style="--c1:#3de0ff;--c2:#ff2e7e;--c3:#2ecc8f"><div class="in"><span class="new">Новое</span><i class="em">✊</i><h3>Камень-ножницы-бумага</h3><p>Проиграл — снимай</p></div></button>
+        <button class="mode sm" data-go="wheel.html" style="--c1:#ffd166;--c2:#d92f7a;--c3:#7b5cff"><div class="in"><span class="new">Новое</span><i class="em">🎡</i><h3>Колесо страсти</h3><p>Что делать и куда</p></div></button>
+      </div>
     </div>
   </section>
 
@@ -874,6 +886,7 @@ $("m-tod").onclick=()=>{ haptic(); show("s-setup"); };
 $("m-sea").onclick=()=>{ haptic(); location.href="sea.html"; };
 $("m-walk").onclick=()=>{ haptic(); location.href="walk.html"; };
 $("m-hilo").onclick=()=>{ haptic(); location.href="hilo.html"; };
+document.querySelectorAll(".mode[data-go]").forEach(b=>b.onclick=()=>{ haptic(); location.href=b.dataset.go; });
 $("btn-other").onclick=()=>show("s-mode");
 $("btn-minor").onclick = () => show("s-blocked");
 

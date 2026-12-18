@@ -138,7 +138,6 @@ const SPEC_IC={up:"🚀",down:"🕳",strip:"👕",stripP:"🫳",again:"🎲"};
 const zoneOf=i=>i>=30?4:i>20?3:i>10?2:1;
 const ZC={1:"#7b5cff",2:"#ff2e7e",3:"#ff6a2b",4:"#ffd166"};
 const ZN={1:"Разогрев",2:"Жарко",3:"Без тормозов"};
-const TOKC=[["#3d6bff","#6fc3ff"],["#ff2e7e","#ff9ac8"]];
 
 let PL=[], pos=[0,0], turn=0, busy=false, used={1:new Set(),2:new Set(),3:new Set()};
 const getPlayers=initPlayers();
@@ -172,7 +171,6 @@ function drawWho(){
 const PIPS={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
 function face(n){ $("die").innerHTML=Array.from({length:9},(_,i)=>`<i class="${PIPS[n].includes(i)?"on":""}"></i>`).join(""); }
 face(6);
-const wait=ms=>new Promise(r=>setTimeout(r,ms));
 $("rollBtn").onclick=async()=>{
   if(busy) return; busy=true; $("rollBtn").disabled=true; unlock(); haptic("medium");
   const n=1+Math.floor(Math.random()*6);
@@ -240,7 +238,6 @@ function nextTurn(){
   drawWho(); placeTokens();
 }
 /* финиш */
-let fwT=0;
 function finish(w){
   busy=true; const W=PL[w], Lz=PL[1-w];
   sfx.win(); notify("success"); confetti();

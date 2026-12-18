@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#140a14">
+<title>Камень-ножницы-бумага 18+</title>
+<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="apple-touch-icon.png">
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Manrope:wght@500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="kit.css">
+<style>
+.pp{border-radius:18px;padding:10px 12px;background:#ffffff0b;border:2px solid transparent;transition:.35s}
+.pp.on{border-color:var(--pc);background:color-mix(in srgb,var(--pc) 14%,transparent)}
+.pp .h{display:flex;justify-content:space-between;font-weight:800;font-size:15px;margin-bottom:8px}
+.pp .h small{color:var(--mut);font-size:12px}
+.cl{display:flex;gap:5px;flex-wrap:wrap}
+.cl span{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:linear-gradient(135deg,var(--i1),var(--i2));transition:.4s}
+.cl span svg{width:20px;fill:#fff}
+.cl span.off{background:#ffffff0d;opacity:.35;filter:grayscale(1)}
+.cl span.next{box-shadow:0 0 0 2px var(--gold)}
+.mid{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;min-height:300px}
+.mid h3{margin:0;font:800 22px var(--H)}
+.mid p{margin:0;color:var(--mut);font-weight:700}
+.hands{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:100%}
+.hand{border:0;border-radius:22px;padding:18px 4px 12px;background:linear-gradient(160deg,#ffffff14,#ffffff06);box-shadow:inset 0 0 0 1px #ffffff22;color:#fff;cursor:pointer;
+  display:flex;flex-direction:column;align-items:center;gap:6px;font:800 13px Manrope;transition:transform .15s}
+.hand:active{transform:scale(.94)}
+.hand i{font-style:normal;font-size:46px;line-height:1}
+.duel{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;width:100%}
+.duel .sd{display:flex;flex-direction:column;align-items:center;gap:6px;font-weight:800}
+.duel .big{font-size:84px;line-height:1;transition:.3s}
+.duel .big.shake{animation:pump .3s 3}
+@keyframes pump{50%{transform:translateY(-22px) rotate(-12deg)}}
+.duel .big.win{filter:drop-shadow(0 0 18px var(--gold));transform:scale(1.15)}
+.duel .big.lose{opacity:.4;transform:scale(.85)}
+.duel .vs{font:800 18px var(--H);color:var(--mut)}
+.cnt{font:800 64px var(--H);color:var(--gold);min-height:70px;animation:pop .35s}
+@keyframes pop{from{transform:scale(1.8);opacity:0}}
+.lock{font-size:64px}
+.score{font:800 14px var(--H);color:var(--mut)}
+</style>
+</head>
+<body>
+<div id="app">
+  <section class="scr on" id="s-start">
+    <button class="back" onclick="location.href='index.html?menu=1'">← Другая игра</button>
+    <h2 class="ttl">Камень,<br>ножницы, бумага</h2>
+    <p class="sub">На раздевание. Каждый выбирает тайно, потом — одновременное вскрытие.</p>
+    <div id="setupP"></div>
+    <h2 class="ttl s">Насколько раздеваемся?</h2>
+    <div class="lv" id="lv"></div>
+    <div class="rules"><b>Правила</b><ul>
+      <li>Телефон передаёте друг другу — второй не подсматривает.</li>
+      <li>✊ бьёт ✌️, ✌️ бьёт ✋, ✋ бьёт ✊.</li>
+      <li>Проиграл(а) раунд — снимаешь вещь, от верхней одежды к белью. Ничья — переигрываете.</li>
+      <li>Кто первым остался без одежды — проиграл. Победитель загадывает желание.</li>
+    </ul></div>
+    <div class="spacer"></div>
+    <button class="btn" id="go">Играть</button>
+  </section>
+
+  <section class="scr" id="s-game" style="gap:10px">
+    <div class="row2"><div class="score" id="score" style="flex:1"></div><span id="sndBox"></span></div>
+    <div class="pp" id="pp0"></div>
+    <div class="mid" id="mid"></div>
+    <div class="pp" id="pp1"></div>
+  </section>
+
+  <section class="scr" id="s-fin">
+    <div class="win"><div id="crownBox"></div><h2 id="finT"></h2><p class="sub" style="font-size:15px" id="finS"></p><div class="wish" id="wish"></div></div>
+    <div class="tools"><button class="btn gh" onclick="location.href='index.html?menu=1'">В меню</button><button class="btn" id="again">Реванш</button></div>
+  </section>
+</div>
+<div class="toast" id="toast"></div>
+<script src="kit.js"></script>
+<script>
+$("setupP").innerHTML=SETUP_PLAYERS; $("sndBox").innerHTML=SND_BTN; $("crownBox").innerHTML=CROWN;
+const getPlayers=initPlayers(); soundBtn($("snd")); const getLevel=levelPicker($("lv"),"rpsLevel");
+const H=[["rock","✊","Камень"],["scis","✌️","Ножницы"],["paper","✋","Бумага"]];
+const BEATS={rock:"scis",scis:"paper",paper:"rock"};
+let PL=[], pick2=[null,null], first=0, rounds=0, level=3;
+function drawPlayers(active=-1){
+  PL.forEach((p,i)=>{ const nx=p.kit.find(k=>!p.off.includes(k)), el=$("pp"+i);
+    el.style.setProperty("--pc",TOKC[i][1]); el.classList.toggle("on",i===active);
+    el.innerHTML=`<div class="h"><span>${p.name} <small>· ${p.kit.length-p.off.length} из ${p.kit.length}</small></span><small>побед: ${p.wins}</small></div>
+      <div class="cl">${p.kit.map(k=>`<span class="${p.off.includes(k)?"off":k===nx?"next":""}" style="${vars(k)}">${ico(k)}</span>`).join("")}</div>`; });
+  $("score").textContent=`Раунд ${rounds+1}`;
+}
+function handOff(i){
+  drawPlayers(i);
+  $("mid").innerHTML=`<div class="lock">🙈</div><h3>Передай телефон: ${PL[i].name}</h3><p>${PL[1-i].name}, не подглядывай!</p><button class="btn" id="ready" style="width:100%">Я ${gf("готов(а)",PL[i].g)}</button>`;
+  $("ready").onclick=()=>{ unlock(); haptic(); choose(i); };
+}
+function choose(i){
+  $("mid").innerHTML=`<h3>${PL[i].name}, твой выбор</h3><p>тайно — партнёр не видит</p><div class="hands">${H.map(([k,e,n])=>`<button class="hand" data-k="${k}"><i>${e}</i>${n}</button>`).join("")}</div>`;
+  $("mid").querySelectorAll(".hand").forEach(b=>b.onclick=()=>{ pick2[i]=b.dataset.k; sfx.step(); haptic("medium");
+    const other=i===first?1-first:-1; if(other>=0) handOff(other); else reveal(); });
+}
+async function reveal(){
+  drawPlayers();
+  $("mid").innerHTML=`<p>Оба выбрали. Положите телефон между собой</p><button class="btn" id="show" style="width:100%">Вскрываемся!</button>`;
+  await new Promise(r=>$("show").onclick=r); unlock();
+  $("mid").innerHTML=`<div class="duel"><div class="sd"><div class="big shake" id="b0">✊</div>${PL[0].name}</div><div class="vs">VS</div><div class="sd"><div class="big shake" id="b1">✊</div>${PL[1].name}</div></div><div class="cnt" id="cnt"></div>`;
+  for(const w of ["Камень","Ножницы","Бумага!"]){ $("cnt").textContent=w; $("cnt").style.animation="none"; void $("cnt").offsetWidth; $("cnt").style.animation=""; sfx.beep(); haptic("light"); await wait(330); }
+  const e=k=>H.find(h=>h[0]===k)[1];
+  $("b0").classList.remove("shake"); $("b1").classList.remove("shake"); $("b0").textContent=e(pick2[0]); $("b1").textContent=e(pick2[1]); sfx.flip();
+  await wait(500);
+  if(pick2[0]===pick2[1]){ $("cnt").textContent="Ничья!"; sfx.bad(); notify("warning"); await wait(1300); return round(); }
+  const w=BEATS[pick2[0]]===pick2[1]?0:1, L=1-w;
+  $("b"+w).classList.add("win"); $("b"+L).classList.add("lose"); $("cnt").textContent=`${PL[w].name} ${gf("выиграл(а)",PL[w].g)}`;
+  PL[w].wins++; rounds++; confetti(); await wait(1200);
+  const p=PL[L], k=p.kit.find(x=>!p.off.includes(x)); p.off.push(k);
+  const left=p.kit.length-p.off.length;
+  await stripShow(k,`${p.name} снимает`,left?`Осталось вещей: ${left}`:"Это была последняя вещь 🔥",true);
+  if(left<=0) return finish(w,L);
+  first=L; round();   // проигравший выбирает первым
+}
+function round(){ pick2=[null,null]; drawPlayers(); handOff(first); }
+function finish(w,L){
+  const W=PL[w], Lz=PL[L]; showScr("s-fin");
+  $("finT").textContent=`${W.name} ${gf("победил(а)",W.g)}!`;
+  $("finS").textContent=`${Lz.name} ${level===3?gf("остался(ась)",Lz.g)+" без одежды":gf("проиграл(а)",Lz.g)+" все вещи"} · счёт ${W.wins} : ${Lz.wins}`;
+  wishBox($("wish"),W,Lz); sfx.win(); notify("success"); fireworks();
+}
+function start(){ level=getLevel(); PL.forEach(p=>{ p.kit=clothes(p.g,level); p.off=[]; p.wins=0; }); rounds=0; first=Math.random()<.5?0:1; showScr("s-game"); round(); }
+$("go").onclick=()=>{ const p=getPlayers(); if(!p) return; PL=p; start(); };
+$("again").onclick=()=>{ clearInterval(fwT); start(); };
+</script>
+</body>
+</html>

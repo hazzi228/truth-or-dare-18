@@ -132,7 +132,6 @@ function drawPlayers(){
   const hi=deck.filter(c=>c.r>=cur.r).length, lo=deck.filter(c=>c.r<=cur.r).length;
   $("odds").textContent=deck.length?`Шанс: больше — ${Math.round(hi/deck.length*100)}%, меньше — ${Math.round(lo/deck.length*100)}%`:"";
 }
-const wait=ms=>new Promise(r=>setTimeout(r,ms));
 async function guess(up){
   if(busy) return; busy=true; unlock(); haptic("light"); moves++;
   if(!deck.length){ newDeck(); toast("Колода перемешана"); }
@@ -164,13 +163,12 @@ function strip(p,why,sad){
     s.onclick=close; setTimeout(close,3400);
   });
 }
-let fwT=0;
 function over(){
   const l=PL.findIndex(p=>p.off.length>=p.kit.length); if(l<0) return false;
   const W=PL[1-l], Lz=PL[l];
   document.querySelectorAll(".scr").forEach(s=>s.classList.toggle("on",s.id==="s-fin"));
   $("finT").textContent=`${W.name} ${gf("победил(а)",W.g)}!`;
-  $("finS").textContent=`${Lz.name} ${gf("остался(ась)",Lz.g)} без одежды · ${moves} ${moves%10===1&&moves%100!==11?"ход":[2,3,4].includes(moves%10)&&![12,13,14].includes(moves%100)?"хода":"ходов"}`;
+  $("finS").textContent=`${Lz.name} ${level===3?gf("остался(ась)",Lz.g)+" без одежды":gf("проиграл(а)",Lz.g)+" все вещи"} · ${moves} ${moves%10===1&&moves%100!==11?"ход":[2,3,4].includes(moves%10)&&![12,13,14].includes(moves%100)?"хода":"ходов"}`;
   wishBox($("wish"),W,Lz); sfx.win(); notify("success");
   burst(); clearInterval(fwT); fwT=setInterval(burst,900); setTimeout(()=>clearInterval(fwT),10000);
   return true;

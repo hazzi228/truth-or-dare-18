@@ -88,3 +88,20 @@ input.in:focus{border-color:var(--pink)}
 .wish small{display:block;color:var(--mut);font-size:12px;margin-bottom:4px}
 .wnext{display:block;margin-top:10px;border:0;background:#ffffff14;color:var(--ink);font:800 13px Manrope,sans-serif;padding:8px 12px;border-radius:11px;cursor:pointer}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01s!important;animation-iteration-count:1!important;transition:none!important}}
+
+/* карточка задания снизу (общая) */
+.sheet{position:fixed;inset:0;z-index:40;display:grid;place-items:end center;background:#0b050dcc;opacity:0;pointer-events:none;transition:opacity .25s}
+.sheet.on{opacity:1;pointer-events:auto}
+.sheet .cd{width:min(480px,100%);border-radius:28px 28px 0 0;padding:20px 18px calc(18px + env(safe-area-inset-bottom));background:linear-gradient(170deg,#3a1433,#1a0a19);
+  box-shadow:0 -10px 40px #000a,inset 0 2px 0 var(--zc,var(--pink));transform:translateY(100%);transition:transform .4s cubic-bezier(.2,1,.3,1)}
+.sheet.on .cd{transform:none}
+.sheet .tag{display:inline-flex;gap:6px;align-items:center;font-size:12px;font-weight:800;padding:5px 10px;border-radius:99px;background:color-mix(in srgb,var(--zc,var(--pink)) 30%,transparent);color:#fff}
+.sheet h3{margin:12px 0 4px;font-size:14px;color:var(--mut)}
+.sheet p{margin:0 0 16px;font:800 22px/1.25 var(--H)}
+.sheet .tm{margin-bottom:10px}
+.sheet .tm.run{background:linear-gradient(90deg,var(--zc,var(--pink)) var(--p,0%),#ffffff12 var(--p,0%));animation:none}
+.sheet .tools.one{grid-template-columns:1fr}
+.pc2{display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:16px;background:#ffffff0b;border:2px solid transparent;transition:.35s;font-weight:800;font-size:14px}
+.pc2 small{color:var(--mut);font-weight:700;font-size:12px}
+.pc2.on{border-color:var(--pc);background:color-mix(in srgb,var(--pc) 16%,transparent);box-shadow:0 0 26px -8px var(--pc)}
+.av2{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font:800 13px var(--H);background:linear-gradient(135deg,var(--t1),var(--t2));flex:none}
